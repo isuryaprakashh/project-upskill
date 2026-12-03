@@ -1,0 +1,89 @@
+{
+ "whereToLook": [
+  {
+   "heading": "Jobs in India",
+   "items": [
+    {
+     "name": "LinkedIn job alerts",
+     "url": "https://www.linkedin.com/jobs/"
+    },
+    {
+     "name": "Wellfound (startups)",
+     "url": "https://wellfound.com/jobs"
+    },
+    {
+     "name": "Naukri",
+     "url": "https://www.naukri.com/"
+    },
+    {
+     "name": "Instahyre",
+     "url": "https://www.instahyre.com/"
+    },
+    {
+     "name": "Cutshort",
+     "url": "https://cutshort.io/jobs"
+    }
+   ]
+  },
+  {
+   "heading": "Remote jobs",
+   "items": [
+    {
+     "name": "Remotive",
+     "url": "https://remotive.com/"
+    },
+    {
+     "name": "Himalayas",
+     "url": "https://himalayas.app/jobs"
+    },
+    {
+     "name": "We Work Remotely",
+     "url": "https://weworkremotely.com/"
+    },
+    {
+     "name": "Remote OK",
+     "url": "https://remoteok.com/"
+    }
+   ]
+  },
+  {
+   "heading": "Hackathons",
+   "items": [
+    {
+     "name": "Devfolio",
+     "url": "https://devfolio.co/hackathons"
+    },
+    {
+     "name": "Unstop",
+     "url": "https://unstop.com/hackathons"
+    },
+    {
+     "name": "MLH",
+     "url": "https://mlh.io/seasons"
+    },
+    {
+     "name": "Devpost",
+     "url": "https://devpost.com/hackathons"
+    }
+   ]
+  }
+ ],
+ "templates": [
+  {
+   "title": "Referral message",
+   "text": "Hi [Name], I’m [your name], a [year] CS student. I’ve built [project, one line, link] and I’m applying for [role] at [company] ([job link]). Would you be open to referring me? I’ve attached my resume. Thanks a lot either way!"
+  },
+  {
+   "title": "Short cover note",
+   "text": "Hi [Hiring manager],\n\nI’m applying for [role]. I build with Java, Spring Boot, React and AWS, and recently shipped [project] ([link]), which [one result].\n\nI’d love to bring that to [company] because [one specific reason].\n\nThanks,\n[Name]"
+  },
+  {
+   "title": "Follow-up after 7 days",
+   "text": "Hi [Name], I applied for [role] on [date] and wanted to follow up. I’m still very interested and happy to share more about [project]. Thank you for your time!"
+  },
+  {
+   "title": "STAR story",
+   "text": "Situation: where and when (one line)\nTask: what you had to achieve\nAction: what YOU did (most of the story)\nResult: the outcome, with a number if possible, and what you learned"
+  }
+ ]
+}

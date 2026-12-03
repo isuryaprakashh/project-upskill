@@ -1,183 +1,172 @@
-import { content, currentStreak, DAY_NAMES, isNewLearner, nextRead, nextSession, sessionMeta, speakPrompt, speakSeconds, startLabel, today, todayPlan, TRACK, trackProgress, week, weekPlan } from '@upskill/shared';
+import {
+  activity, ARTICLES, currentStreak, DAY_NAMES, describeKey, dueRevisions, isNewLearner, nextArticle, pathById, revise,
+  sessionMeta, startLabel, today, todayArticle, todayPlan, TRACK, weekPlan,
+} from '@upskill/shared';
 import type { ProgressData } from '@upskill/shared';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { SpeakSheet } from '../components/SpeakSheet';
-import { Icon, Sheet } from '../components/ui';
-import { getSession, listJobs } from '../lib/api';
+import { Icon, Sheet, toast } from '../components/ui';
+import { getSession } from '../lib/api';
 import { updateProgress, useProgress } from '../lib/progress';
 
-interface Completed { id: string; prev: ProgressData }
+interface Completed { title: string; prev: ProgressData }
 
 export function TodayPage() {
   const p = useProgress();
   const nav = useNavigate();
   const loc = useLocation();
   const user = getSession()?.user;
-  const [speaking, setSpeaking] = useState(false);
-  const [jobs, setJobs] = useState<{ total: number; week: number } | null>(null);
-  const welcomeKey = `upskill-welcomed:${user?.id}`;
+  const welcomeKey = `upskill-welcomed-2:${user?.id}`;
   const [welcome, setWelcome] = useState(() => { try { return !localStorage.getItem(welcomeKey); } catch { return false; } });
   const [completed, setCompleted] = useState<Completed | null>(() => (loc.state as { completed?: Completed } | null)?.completed ?? null);
-
-  const now = new Date();
-  const t = today();
-  const plan = todayPlan(p, now);
-  const s = plan.session;
-  const fresh = isNewLearner(p);
-  const streak = currentStreak(p);
-  const monday = t - ((now.getDay() + 6) % 7);
-  const read = nextRead(p);
-  const first = (user?.name ?? '').split(' ')[0];
-  const hour = now.getHours();
-
-  useEffect(() => {
-    listJobs().then((list) => setJobs({ total: list.length, week: list.filter((j) => j.applied && t - Math.floor(Date.parse(j.applied) / 86400000) < 7).length })).catch(() => setJobs(null));
-  }, [t]);
   useEffect(() => { if (loc.state) nav('.', { replace: true, state: null }); }, [loc.state, nav]);
 
+  const now = new Date();
+  const t = today(now);
+  const { article, doneToday: readToday } = todayArticle(p, t);
+  const plan = todayPlan(p, now);
+  const s = plan.session;
+  const due = dueRevisions(p, t);
+  const week = weekPlan(p, now);
+  const last7 = activity(p, t - 6, t);
+  const streak = currentStreak(p);
+  const first = (user?.name ?? '').split(' ')[0];
+  const hour = now.getHours();
+  const tomorrow = readToday ? nextArticle(p) : null;
   const closeWelcome = () => { try { localStorage.setItem(welcomeKey, '1'); } catch { /* ignore */ } setWelcome(false); };
-
-  const steps: [string, boolean, string][] = [
-    ['Finish your first lesson', !fresh, s ? `/s/${s.id}` : '/tracks'],
-    ['Practise speaking for 60 seconds', Object.keys(p.speak).length > 0, ''],
-    ['Read your first article', Object.values(p.read).some(Boolean), read?.url ?? ''],
-    ['Save a job you like', (jobs?.total ?? 0) > 0, '/career'],
-  ];
-  const stepsDone = steps.filter((x) => x[1]).length;
-  const showStart = stepsDone < steps.length && week(p) <= 2;
-  const doneSession = completed ? content.sessions[(['dsa', 'sd', 'build', 'research', 'review'] as const).find((k) => content.sessions[k].some((x) => x.id === completed.id)) ?? 'dsa'].find((x) => x.id === completed.id) : null;
+  const allDone = readToday && (plan.doneToday || !s);
 
   return (
     <>
       <div className="phead">
-        <h1>{fresh ? `Welcome${first ? `, ${first}` : ''}` : `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}${first ? `, ${first}` : ''}`}</h1>
-        <span className="meta">{DAY_NAMES[now.getDay()]}, week {week(p)} of 24</span>
+        <h1>{isNewLearner(p) ? `Welcome${first ? `, ${first}` : ''}` : `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}${first ? `, ${first}` : ''}`}</h1>
+        <span className="meta">{DAY_NAMES[now.getDay()]} · {streak}-day streak</span>
       </div>
 
-      {completed && doneSession && (
+      {completed && (
         <div className="done-banner" role="status">
           <span className="done-ico" aria-hidden="true"><Icon d="M5 12l5 5 9-10" /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <b>Session complete: {doneSession.title}</b>
-            <span>+30 XP · {streak}-day streak{s ? ` · Next: ${s.title}` : ''}</span>
+            <b>Done: {completed.title}</b>
+            <span>Added to your revision queue · {streak}-day streak</span>
           </div>
           <button className="btn g" onClick={() => { updateProgress(() => completed.prev); setCompleted(null); }}>Undo</button>
           <button className="btn g" aria-label="Dismiss" onClick={() => setCompleted(null)}>✕</button>
         </div>
       )}
 
-      <div className="bento">
-        <div className="tl hero">
-          <span className="k">{plan.why}</span>
-          <span className="tt">{s ? s.title : 'All done'}</span>
-          <span className="d">{s ? `${TRACK[plan.track].full} · ${sessionMeta(s)}` : 'Every session in the course is finished.'}</span>
-          {s && <button className="hbtn" onClick={() => nav(`/s/${s.id}`)}>{startLabel(s, p)}</button>}
+      <div className="today-grid">
+        <div className="stack">
+          {article ? (
+            <section className={'art' + (readToday ? ' done' : '')} aria-label="Today’s article">
+              <span className="k">{readToday ? 'Today’s article · read ✓' : 'Today’s article'} · System Design</span>
+              <h2 className="tt">{article.title}</h2>
+              <div className="meta2">
+                <span className="badge t-sd">{pathById(article.path)?.title}</span>
+                <span className={`tier ${article.tier}`}>{article.tier}</span>
+                <span className="badge">{article.minutes} min read</span>
+                <span className="badge">Article {article.seq} of {ARTICLES.length}</span>
+              </div>
+              <p className="desc">{article.description}</p>
+              <div className="acts">
+                {readToday ? (
+                  <>
+                    <Link className="btn p" style={{ textDecoration: 'none' }} to={`/a/${article.id}`}>{article.aws ? `Notes and AWS: ${article.aws.service}` : 'Your notes'}</Link>
+                    <a className="btn s" style={{ textDecoration: 'none' }} href={article.url} target="_blank" rel="noopener noreferrer">Open again ↗</a>
+                  </>
+                ) : (
+                  <>
+                    <a className="btn p" style={{ textDecoration: 'none' }} href={article.url} target="_blank" rel="noopener noreferrer">Read on Vidya Bodha ↗</a>
+                    <Link className="btn s" style={{ textDecoration: 'none' }} to={`/a/${article.id}`}>Notes and mark as read</Link>
+                  </>
+                )}
+              </div>
+              {tomorrow && <span className="muted" style={{ marginTop: 6 }}>Tomorrow: {tomorrow.title}</span>}
+            </section>
+          ) : (
+            <section className="art done"><span className="k">System Design</span><h2 className="tt">You’ve read every Vidya Bodha article.</h2><p className="desc">Keep revising them from the queue. New articles will appear here when the site adds them.</p></section>
+          )}
+
+          {s ? (
+            <button className="slot" onClick={() => nav(`/s/${s.id}`)}>
+              <span className={`bul c-${plan.track}`} aria-hidden="true" />
+              <span className="mid">
+                <span className="k">{plan.doneToday ? 'Today’s session · done ✓' : plan.why}</span>
+                <span className="t">{s.title}</span>
+                <span className="s">{TRACK[plan.track].full} · {sessionMeta(s)}</span>
+              </span>
+              <span className={'btn ' + (plan.doneToday ? 's' : 'p')} style={{ alignSelf: 'center' }}>{plan.doneToday ? 'Review' : startLabel(s, p)}</span>
+            </button>
+          ) : (
+            <div className="card muted">Every track session is finished. Today is just your article and revision.</div>
+          )}
+
+          <p className="muted" style={{ margin: '2px 2px 0' }}>
+            {allDone ? 'That’s today done. Rest, or revise below if you feel like it.' : 'That’s all for today: one article and one session. Missed days don’t pile up.'}
+          </p>
         </div>
 
-        {showStart ? (
-          <div className="tl w2 tall">
-            <span className="k">Getting started · {stepsDone} of {steps.length}</span>
-            <div className="bar" style={{ flex: 'none', margin: '8px 0 4px' }}><i style={{ width: `${(stepsDone / steps.length) * 100}%`, background: 'var(--primary)' }} /></div>
-            <div className="list">
-              {steps.map(([label, ok, to], i) => (
-                <button key={label} className="li" onClick={() => { if (i === 1) setSpeaking(true); else if (to.startsWith('http')) window.open(to, '_blank', 'noopener'); else if (to) nav(to); }}>
-                  <span className={'gs-dot' + (ok ? ' on' : '')} aria-hidden="true">{ok ? '✓' : i + 1}</span>
-                  <span className="mid"><span className="t" style={ok ? { color: 'var(--ink3)', textDecoration: 'line-through' } : undefined}>{label}</span></span>
-                  {!ok && <span className="chev">›</span>}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="tl"><span className="k">Streak</span><span className="v">{streak}</span><span className="d">{streak === 0 ? 'Finish a session to start one' : `day${streak === 1 ? '' : 's'} in a row`}</span></div>
-            <button className="tl spk" onClick={() => setSpeaking(true)}>
-              <span className="k">Speaking · {speakSeconds(week(p))} s</span>
-              <span className="tt" style={{ fontSize: 14 }}>{speakPrompt(p)}</span>
-              <span className="foot">{p.speak[t] ? 'Done today ✓' : '● Record'}</span>
-            </button>
-          </>
-        )}
-
-        <div className="tl w2 tall">
-          <span className="k">Your week</span>
-          <div className="weeklist">
-            {weekPlan(p).map((d, i) => {
-              const day = monday + i;
-              const isToday = day === t;
-              const studied = !!p.days[day];
+        <div className="stack side2">
+          <div className="card">
+            <div className="sec-h"><h2>Revise · {due.length ? `${due.length} for today` : 'nothing due'}</h2><Link className="muted" to="/progress#revision">Queue</Link></div>
+            {due.length === 0 ? (
+              <p className="muted" style={{ margin: 0 }}>Finished items come back here after 1, 3, 7, 16 days and so on. Never more than three a day.</p>
+            ) : due.map((k) => {
+              const d = describeKey(k);
+              if (!d) return null;
               return (
-                <div key={d.day} className={'wl' + (isToday ? ' now' : '')}>
-                  <span className="wl-day">{d.day.slice(0, 3)}</span>
+                <div className="revi" key={k}>
                   <span className={`wl-dot c-${d.track}`} aria-hidden="true" />
-                  <span className="wl-what">{TRACK[d.track].name}<span className="muted"> · {d.minutes}</span></span>
-                  <span className="wl-state">{studied ? '✓' : isToday ? 'Today' : ''}</span>
+                  <span className="mid">
+                    {d.external ? <a className="t" href={d.external} target="_blank" rel="noopener noreferrer">{d.title} ↗</a> : <Link className="t" to={d.href}>{d.title}</Link>}
+                    <span className="s">{d.sub}{p.notes[k] ? ' · has your note' : ''}</span>
+                  </span>
+                  <button className="btn s" onClick={() => { updateProgress((cur) => revise(cur, k, false)); toast('Back tomorrow'); }}>Shaky</button>
+                  <button className="btn s" onClick={() => { updateProgress((cur) => revise(cur, k, true)); toast('Nice. It comes back later.'); }}>Got it</button>
                 </div>
               );
             })}
           </div>
-          <span className="d" style={{ marginTop: 8 }}>Plus 10 minutes of speaking every day.</span>
-        </div>
 
-        {!fresh && (
-          <>
-            <Link className="tl w2 tall" to="/tracks" style={{ textDecoration: 'none', color: 'inherit' }}>
-              <span className="k">Your progress</span>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 8, width: '100%' }}>
-                {(['dsa', 'sd', 'build', 'research', 'speak', 'read'] as const).map((k) => {
-                  const pr = trackProgress(p, k);
-                  return <span className="row" key={k}><span style={{ width: 104, fontSize: 13 }}>{TRACK[k].name}</span><span className="bar"><i className={`c-${k}`} style={{ width: `${pr.pct}%` }} /></span><span className="muted" style={{ width: 50, textAlign: 'right' }}>{pr.text}</span></span>;
-                })}
-              </span>
-            </Link>
-            <div className="tl w2 tall">
-              <span className="k">Also this week</span>
-              <div className="list" style={{ marginTop: 2 }}>
-                {(['dsa', 'sd', 'build', week(p) % 2 === 1 ? 'research' : 'review'] as const).map((k) => {
-                  const n = nextSession(content, p, k);
-                  if (!n || n === s) return null;
-                  return (
-                    <Link className="li" key={k} to={`/s/${n.id}`}>
-                      <span className={`tile t-${k}`}><Icon d={TRACK[k].icon} /></span>
-                      <span className="mid"><span className="t">{n.title}</span><span className="s">{TRACK[k].name} · {TRACK[k].days}</span></span>
-                      <span className="chev">›</span>
-                    </Link>
-                  );
-                })}
-              </div>
+          <div className="card">
+            <div className="sec-h"><h2>This week</h2><Link className="muted" to="/progress">Progress</Link></div>
+            <div className="wkrow">
+              {week.map((d) => (
+                <div key={d.day} className={'wkd' + (d.isToday ? ' now' : '')}>
+                  <span className="cell" title={`${d.name}: ${TRACK[d.track].name}`}>
+                    <i className={'pip sdp' + (d.article ? ' on' : '')} />
+                    <i className={`pip c-${d.track}` + (d.session ? ' on' : '')} />
+                  </span>
+                  {d.name.slice(0, 3)}
+                </div>
+              ))}
             </div>
-            <Link className="tl d2" to="/career" style={{ textDecoration: 'none', color: 'inherit' }}>
-              <span className="k">Job applications this week</span>
-              <span className="v">{jobs?.week ?? 0}<span style={{ fontSize: 16, color: 'var(--ink3)' }}> of 5</span></span>
-              <span className="d">Apply in one sprint on Sundays</span>
-            </Link>
-          </>
-        )}
-        {read && (
-          <a className="tl d2" style={{ textDecoration: 'none', color: 'inherit' }} href={read.url} target="_blank" rel="noopener noreferrer">
-            <span className="k">Read next</span><span className="tt" style={{ fontSize: 14 }}>{read.title}</span><span className="d" style={{ marginTop: 'auto' }}>{read.by} ↗</span>
-          </a>
-        )}
+            <div className="legend">
+              <span><i className="c-sd" />Article daily</span>
+              <span><i className="c-dsa" />DSA Mon, Thu</span>
+              <span><i className="c-java" />Java Tue, Fri</span>
+              <span><i className="c-ai" />AI Wed, Sat, Sun</span>
+            </div>
+            <p className="muted" style={{ margin: '10px 0 0' }}>Last 7 days: {last7.articles} article{last7.articles === 1 ? '' : 's'}, {last7.sessions} session{last7.sessions === 1 ? '' : 's'}, {last7.problems} problem{last7.problems === 1 ? '' : 's'}, {last7.revisions} revision{last7.revisions === 1 ? '' : 's'}.</p>
+          </div>
+        </div>
       </div>
 
       {welcome && (
-        <Sheet title="Welcome to Project Upskill" onClose={closeWelcome}>
-          <p className="muted" style={{ margin: '0 0 14px' }}>A 24-week plan from “where do I start?” to interview-ready. Here’s all you need to know:</p>
+        <Sheet title="Project Upskill 2.0" onClose={closeWelcome}>
+          <p className="muted" style={{ margin: '0 0 14px' }}>Four tracks, and a small, clear target every day:</p>
           <ol className="welcome-steps">
-            <li><b>One session a day.</b> About 45 minutes. This page always shows the next one.</li>
-            <li><b>A different subject each day.</b> Coding, system design, a project you build, and research or review on Sundays.</li>
-            <li><b>10 minutes of speaking.</b> Explain what you learned out loud. It builds interview confidence.</li>
-            <li><b>Behind? That’s fine.</b> Nothing expires. You always continue where you stopped, on any device.</li>
+            <li><b>One Vidya Bodha article.</b> Every day, in a planned order. Read it on the site, write a short note here, then see the matching AWS service.</li>
+            <li><b>One session.</b> DSA on Mon and Thu, Java + Backend on Tue and Fri, Python + AI on Wed, Sat and Sun.</li>
+            <li><b>Up to three quick revisions.</b> Things you finished come back right before you’d forget them.</li>
+            <li><b>No backlog.</b> Miss a day and nothing piles up. Today always shows just the next step.</li>
           </ol>
           <div className="row" style={{ marginTop: 16 }}>
-            <button className="btn s" style={{ flex: 1 }} onClick={closeWelcome}>Look around first</button>
-            {s && <button className="btn p" style={{ flex: 1 }} onClick={() => { closeWelcome(); nav(`/s/${s.id}`); }}>Start Lesson 1</button>}
+            <button className="btn s" style={{ flex: 1 }} onClick={closeWelcome}>Look around</button>
+            {article && <button className="btn p" style={{ flex: 1 }} onClick={() => { closeWelcome(); nav(`/a/${article.id}`); }}>Start with today’s article</button>}
           </div>
         </Sheet>
       )}
-      {speaking && <SpeakSheet prompt={speakPrompt(p)} onClose={() => setSpeaking(false)} />}
     </>
   );
 }
-

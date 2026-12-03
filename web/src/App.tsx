@@ -6,7 +6,9 @@ import { startProgress } from './lib/progress';
 import { AdminPage } from './pages/Admin';
 import { AuthPage } from './pages/Auth';
 import { CareerPage } from './pages/Career';
+import { ArticlePage } from './pages/Article';
 import { LibraryPage } from './pages/Library';
+import { ProgressPage } from './pages/Progress';
 import { SessionPage } from './pages/Session';
 import { TodayPage } from './pages/Today';
 import { TracksPage } from './pages/Tracks';
@@ -35,6 +37,8 @@ export function App() {
           <Route path="/" element={<TodayPage />} />
           <Route path="/tracks" element={<TracksPage />} />
           <Route path="/s/:id" element={<SessionPage />} />
+          <Route path="/a/:id" element={<ArticlePage />} />
+          <Route path="/progress" element={<ProgressPage />} />
           <Route path="/career" element={<CareerPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/library/:page" element={<LibraryPage />} />

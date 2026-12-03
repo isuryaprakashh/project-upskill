@@ -20,7 +20,7 @@ export function createApp(store: Store, cfg: Config, opts: { rateLimit?: boolean
   app.set('trust proxy', 1); // hosts like Render sit behind one proxy
   app.use(helmet());
   app.use(cors({ origin: cfg.corsOrigins, credentials: false }));
-  app.use(express.json({ limit: '300kb' }));
+  app.use(express.json({ limit: '1mb' }));
 
   const auth = requireAuth(store, cfg);
   const authLimiter: RequestHandler =

@@ -1,15 +1,15 @@
 # Project Upskill
 
-A 24-week course that takes you from "where do I start?" to interview-ready, with one backend shared by a web app and a mobile app.
+A personal interview-prep course with four tracks (Java + Backend, DSA in Java, Python + AI/ML, and System Design through one [Vidya Bodha](https://www.vidya-bodha.com/) article a day), revision that brings things back before you forget them, and one backend shared by the web and mobile apps. See [CURRICULUM.md](CURRICULUM.md) for the full plan and the Vidya Bodha audit.
 
 ## What's in this repo
 
 | Folder | What it is | Status |
 |---|---|---|
-| `backend/` | Node + TypeScript API (Express, MongoDB, JWT login) | 13 tests passing |
+| `backend/` | Node + TypeScript API (Express, MongoDB, JWT login) | 17 tests passing |
 | `web/` | React + TypeScript web app (Vite) | Built, tested end to end |
-| `shared/` | Course content, types, and the code both apps reuse: API client, offline sync, course helpers | 15 tests passing |
-| `mobile/` | React Native app (Expo SDK 58) | Paused. Built and tested, kept for later. Use the web app on your phone for now |
+| `shared/` | Course content (built from `shared/curriculum/`), types, and the code both apps reuse: API client, offline sync, schedule, revision queue | 31 tests passing |
+| `mobile/` | React Native app (Expo SDK 58) | Paused, and not yet updated for the 2.0 curriculum. Use the web app on your phone |
 | `workers/jobs/` | Cloudflare Worker that collects fresher-friendly remote jobs | Built |
 | `legacy/` | The original single-file app, still usable on its own | Reference |
 

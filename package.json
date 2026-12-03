@@ -2,7 +2,7 @@
   "name": "project-upskill",
   "private": true,
   "version": "0.1.0",
-  "description": "Project Upskill: a 24-week course with a web app, a mobile app and one backend.",
+  "description": "Project Upskill: four-track interview prep (Java, DSA, Python + AI, Vidya Bodha system design) with a web app and one backend.",
   "workspaces": [
     "shared",
     "backend",
@@ -14,6 +14,7 @@
     "test": "npm test -w shared && npm test -w backend",
     "build": "npm run build -w shared && npm run build -w backend && npm run build -w web",
     "dev:mobile": "npm --prefix mobile start",
-    "check": "npm run build -w shared && npm test -w shared && npm test -w backend && npm run build -w web && npm --prefix mobile run typecheck"
+    "content": "node shared/scripts/build-content.mjs",
+    "check": "npm run build -w shared && npm test -w shared && npm run build -w backend && npm test -w backend && npm run build -w web"
   }
 }

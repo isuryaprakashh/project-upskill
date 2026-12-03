@@ -1,23 +1,21 @@
 import type { Content, ProgressData, Session, SessionTrack } from './types';
 
-export const emptyProgress = (): ProgressData => ({ done: {}, solved: {}, notes: {}, read: {}, tchk: {}, pos: {}, speak: {}, days: {}, xp: 0, streak: 0, last: null, start: null, epoch: 0 });
+export const emptyProgress = (): ProgressData => ({ done: {}, solved: {}, notes: {}, read: {}, tchk: {}, pos: {}, speak: {}, days: {}, xp: 0, streak: 0, last: null, start: null, epoch: 0, log: {}, rev: {}, revDays: {} });
 
 /** Days since 1 Jan 1970 in the device's own time zone. */
 export function today(now = new Date()): number {
   return Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
 }
 
+/** Weeks since the learner started (1-based). Only used for labels: nothing is ever "behind". */
 export function week(p: ProgressData, t = today()): number {
   const start = p.start ?? t;
-  return Math.max(1, Math.min(24, Math.floor((t - start) / 7) + 1));
+  return Math.max(1, Math.floor((t - start) / 7) + 1);
 }
 
-/** Which track is scheduled for a weekday (0 = Sunday). */
-export function trackFor(weekday: number, wk: number): SessionTrack {
-  if (weekday === 1 || weekday === 3 || weekday === 5) return 'dsa';
-  if (weekday === 2 || weekday === 4) return 'sd';
-  if (weekday === 6) return 'build';
-  return wk % 2 === 1 ? 'research' : 'review';
+/** Which track's session is scheduled for a weekday (0 = Sunday). The Vidya Bodha article is every day. */
+export function trackFor(content: Content, weekday: number): SessionTrack {
+  return content.schedule[weekday];
 }
 
 export function nextSession(content: Content, p: ProgressData, track: SessionTrack): Session | null {
@@ -42,6 +40,48 @@ export function bump(p: ProgressData, xp: number, t = today()): ProgressData {
   return next;
 }
 
+/* ---------- spaced revision ---------- */
+
+/** Days until an item comes back, after n good revisions. */
+export const REVISION_GAPS = [1, 3, 7, 16, 35, 70];
+export const gapFor = (n: number) => REVISION_GAPS[Math.min(n, REVISION_GAPS.length - 1)];
+
+/**
+ * Marks an item done (a session id, `vb:<slug>` for an article, or `lc<num>` for a problem),
+ * logs the day, and puts it in the revision queue. Problems use `solved`, everything else `done`.
+ */
+export function complete(p: ProgressData, key: string, xp: number, t = today()): ProgressData {
+  const flag = key.startsWith('lc') ? 'solved' : 'done';
+  const rev = { ...(p.rev ?? {}) };
+  if (!rev[key]) rev[key] = { n: 0, due: t + gapFor(0) };
+  return bump({ ...p, [flag]: { ...p[flag], [key]: true }, log: { ...(p.log ?? {}), [key]: t }, rev }, xp, t);
+}
+
+/** Undoes complete(): clears the flag, the log entry and the revision entry. */
+export function uncomplete(p: ProgressData, key: string, xp: number): ProgressData {
+  const flag = key.startsWith('lc') ? 'solved' : 'done';
+  const { [key]: _l, ...log } = p.log ?? {};
+  const { [key]: _r, ...rev } = p.rev ?? {};
+  return { ...p, [flag]: { ...p[flag], [key]: false }, log, rev, xp: Math.max(0, p.xp - xp) };
+}
+
+/** Records one revision. Remembered well: the gap grows. Shaky: it comes back tomorrow. */
+export function revise(p: ProgressData, key: string, remembered: boolean, t = today()): ProgressData {
+  const cur = p.rev?.[key] ?? { n: 0, due: t };
+  const n = remembered ? cur.n + 1 : 0;
+  const revDays = { ...(p.revDays ?? {}), [t]: (p.revDays?.[t] ?? 0) + 1 };
+  return bump({ ...p, rev: { ...(p.rev ?? {}), [key]: { n, due: t + gapFor(n) } }, revDays }, 5, t);
+}
+
+/** At most `limit` items due today, oldest first. Missed days never pile up into a bigger list. */
+export function dueRevisions(p: ProgressData, t = today(), limit = 3): string[] {
+  return Object.entries(p.rev ?? {})
+    .filter(([k, r]) => r.due <= t && (p.done[k] || p.solved[k]))
+    .sort((a, b) => a[1].due - b[1].due || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([k]) => k);
+}
+
 /**
  * Combines progress from two devices so nothing is lost:
  * anything done on either device stays done, and the longer note wins.
@@ -62,10 +102,19 @@ export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
   // pos: keep the further-along position for each lesson
   const pos: ProgressData['pos'] = { ...b.pos };
   for (const k of Object.keys(a.pos)) { const x = a.pos[k], y = b.pos[k]; if (!y || x.s >= y.s) pos[k] = x; }
-  for (const k of Object.keys(pos)) if (a.done[k] || b.done[k]) delete pos[k];
+  const done = or(a.done, b.done), solved = or(a.solved, b.solved);
+  for (const k of Object.keys(pos)) if (done[k]) delete pos[k];
+  // log: the earliest completion day; rev: the copy that was revised more recently
+  const log: Record<string, number> = { ...(b.log ?? {}) };
+  for (const [k, d] of Object.entries(a.log ?? {})) log[k] = log[k] == null ? d : Math.min(log[k], d);
+  const rev: NonNullable<ProgressData['rev']> = { ...(b.rev ?? {}) };
+  for (const [k, r] of Object.entries(a.rev ?? {})) { const o = rev[k]; if (!o || r.due > o.due || (r.due === o.due && r.n > o.n)) rev[k] = r; }
+  const revDays: Record<string, number> = { ...(b.revDays ?? {}) };
+  for (const [d, n] of Object.entries(a.revDays ?? {})) revDays[d] = Math.max(n, revDays[d] ?? 0);
   return {
-    done: or(a.done, b.done), solved: or(a.solved, b.solved), read: or(a.read, b.read), tchk: or(a.tchk, b.tchk),
+    done, solved, read: or(a.read, b.read), tchk: or(a.tchk, b.tchk),
     notes, pos, speak: { ...b.speak, ...a.speak }, days: { ...b.days, ...a.days },
     xp: Math.max(a.xp, b.xp), streak: newer.streak, last: newer.last, start: starts.length ? Math.min(...starts) : null, epoch: ea,
+    log, rev, revDays,
   };
 }

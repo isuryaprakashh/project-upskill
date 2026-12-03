@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  todayPlan, weekPlan, TRACK,
-  ApiError, bump, checklistKeys, content, createClient, createProgressSync, currentStreak, emptyProgress,
+  todayPlan, weekPlan, TRACK, ARTICLES, PATHS, todayArticle, articleKey, complete, uncomplete, revise, dueRevisions, weeklySummaries,
+  solvedProblems, describeKey, unitOf, gapFor,
+  ApiError, bump, content, createClient, createProgressSync, currentStreak, emptyProgress,
   indexOf, mergeProgress, nextSession, sessionById, speakSeconds, startLabel, trackFor, trackProgress, week,
 } from '../src';
 import type { KeyValueStore, ProgressData } from '../src';
@@ -12,35 +13,61 @@ const memStore = (): KeyValueStore & { map: Map<string, string> } => {
 };
 
 describe('course content', () => {
-  it('has every track and unique ids', () => {
+  it('has exactly four tracks and unique ids', () => {
+    expect(content.tracks.map((t) => t.id)).toEqual(['sd', 'java', 'dsa', 'ai']);
     const counts = Object.fromEntries(Object.entries(content.sessions).map(([k, v]) => [k, v.length]));
-    expect(counts).toEqual({ dsa: 72, sd: 48, build: 24, research: 12, review: 12 });
+    expect(counts).toEqual({ dsa: 72, java: 31, ai: 27 });
     const ids = Object.values(content.sessions).flat().map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
-  it('finds sessions and their positions', () => {
-    const s = sessionById('w1d1')!;
-    expect(s.title).toMatch(/Big-O/);
-    expect(indexOf(s)).toBe(0);
+  it('keeps every original DSA session id, so old progress still counts', () => {
+    for (const id of ['w1d1', 'w7d7', 'dsa50', 'dsa72']) expect(sessionById(id)?.track).toBe('dsa');
+    expect(sessionById('w1d1')!.title).toMatch(/Big-O/);
+    expect(indexOf(sessionById('w1d1')!)).toBe(0);
     expect(sessionById('nope')).toBeNull();
   });
-  it('keeps old research checklist keys', () => {
-    expect(checklistKeys(sessionById('r2')!)).toContain('research-1-0');
-    expect(checklistKeys(sessionById('sd1')!)[0]).toBe('sd1-0');
+  it('orders DSA by topic: linked lists before stacks, greedy before DP', () => {
+    const order = content.sessions.dsa.map((s) => s.id);
+    expect(order.indexOf('w5d4')).toBeLessThan(order.indexOf('w5d1'));
+    expect(order.indexOf('dsa65')).toBeLessThan(order.indexOf('dsa57'));
+    expect(unitOf(sessionById('w5d4')!)?.title).toBe('Linked lists');
+  });
+  it('gives every DSA problem a brute-force idea', () => {
+    for (const s of content.sessions.dsa) if (s.kind !== 'topic') for (const pr of s.problems) expect(pr.brute.length).toBeGreaterThan(10);
+  });
+  it('gives every Java and AI lesson a prerequisite check', () => {
+    for (const s of [...content.sessions.java, ...content.sessions.ai]) if (s.kind === 'topic') expect(s.check.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('Vidya Bodha articles', () => {
+  it('lists all 80 real articles once, in reading order, all on vidya-bodha.com', () => {
+    expect(ARTICLES).toHaveLength(80);
+    expect(new Set(ARTICLES.map((a) => a.id)).size).toBe(80);
+    expect(ARTICLES.map((a) => a.seq)).toEqual(ARTICLES.map((_, i) => i + 1));
+    for (const a of ARTICLES) expect(a.url).toBe(`https://www.vidya-bodha.com/articles/${a.id}`);
+    expect(ARTICLES[0].path).toBe('system-design-fundamentals');
+    expect(PATHS.reduce((n, p) => n + p.count, 0)).toBe(80);
+  });
+  it('shows one article a day and keeps it after it is read', () => {
+    let p = emptyProgress();
+    expect(todayArticle(p, 100)).toEqual({ article: ARTICLES[0], doneToday: false });
+    p = complete(p, articleKey(ARTICLES[0]), 20, 100);
+    expect(todayArticle(p, 100)).toEqual({ article: ARTICLES[0], doneToday: true });
+    expect(todayArticle(p, 101).article).toBe(ARTICLES[1]);
+    // a missed week still gives just one article, the next one
+    expect(todayArticle(p, 108).article).toBe(ARTICLES[1]);
   });
 });
 
 describe('schedule and streaks', () => {
-  it('picks the right track for each day', () => {
-    expect([1, 2, 3, 4, 5, 6].map((d) => trackFor(d, 1))).toEqual(['dsa', 'sd', 'dsa', 'sd', 'dsa', 'build']);
-    expect(trackFor(0, 1)).toBe('research');
-    expect(trackFor(0, 2)).toBe('review');
+  it('picks one track session per weekday: DSA Mon/Thu, Java Tue/Fri, AI Wed/Sat/Sun', () => {
+    expect([1, 2, 3, 4, 5, 6, 0].map((d) => trackFor(content, d))).toEqual(['dsa', 'java', 'ai', 'dsa', 'java', 'ai', 'ai']);
   });
-  it('counts weeks from the start day, capped at 24', () => {
+  it('counts weeks from the start day', () => {
     const p = { ...emptyProgress(), start: 100 };
     expect(week(p, 100)).toBe(1);
     expect(week(p, 107)).toBe(2);
-    expect(week(p, 100 + 7 * 40)).toBe(24);
     expect([week(p, 50), speakSeconds(1), speakSeconds(9), speakSeconds(17)]).toEqual([1, 60, 120, 180]);
   });
   it('grows a streak on consecutive days and resets after a gap', () => {
@@ -60,26 +87,69 @@ describe('schedule and streaks', () => {
     expect(n.id).toBe('w1d2');
     expect(startLabel(n, p)).toBe('Continue at step 3 of 6');
     expect(startLabel(sessionById('w1d3')!, p)).toBe('Start lesson');
-    expect(trackProgress(p, 'dsa').text).toBe('1/72');
+    expect(trackProgress(p, 'dsa')).toMatchObject({ done: 1, total: 72 });
   });
 });
 
 describe('today plan', () => {
-  it('always starts a new learner at Lesson 1, whatever the weekday', () => {
+  it('follows the weekday and never builds a backlog', () => {
     const tuesday = new Date(2026, 10, 24);
     const plan = todayPlan(emptyProgress(), tuesday);
-    expect(plan.session?.id).toBe('w1d1');
-    expect(plan.why).toMatch(/Start here/);
+    expect(plan.track).toBe('java');
+    expect(plan.session?.id).toBe('j01');
+    expect(plan.why).toBe('Tuesdays are for Java + Backend');
   });
-  it('follows the weekday once the first session is done', () => {
-    const p = { ...emptyProgress(), done: { w1d1: true }, start: 20000 };
-    const plan = todayPlan(p, new Date(2026, 10, 24));
-    expect(plan.track).toBe('sd');
-    expect(plan.why).toBe('Tuesdays are for system design');
+  it('keeps today’s finished session on Today instead of offering another', () => {
+    const tuesday = new Date(2026, 10, 24, 12);
+    const t = Math.floor((tuesday.getTime() - tuesday.getTimezoneOffset() * 60000) / 86400000);
+    const p = complete(emptyProgress(), 'j01', 30, t);
+    const plan = todayPlan(p, tuesday);
+    expect([plan.session?.id, plan.doneToday]).toEqual(['j01', true]);
   });
-  it('uses plain names and lists the week Monday first', () => {
-    expect(TRACK.dsa.name).toBe('Coding');
-    expect(weekPlan(emptyProgress()).map((d) => d.day.slice(0, 3))).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+  it('lists the week Monday first', () => {
+    expect(weekPlan(emptyProgress()).map((d) => d.name.slice(0, 3))).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    expect(TRACK.sd.name).toBe('System design');
+  });
+});
+
+describe('revision queue', () => {
+  it('schedules finished items, grows the gap when remembered, and resets when shaky', () => {
+    let p = complete(emptyProgress(), 'lc1', 20, 10);
+    expect(p.solved.lc1).toBe(true);
+    expect(p.rev?.lc1).toEqual({ n: 0, due: 11 });
+    expect(dueRevisions(p, 10)).toEqual([]);
+    expect(dueRevisions(p, 11)).toEqual(['lc1']);
+    p = revise(p, 'lc1', true, 11);
+    expect(p.rev?.lc1).toEqual({ n: 1, due: 11 + gapFor(1) });
+    p = revise(p, 'lc1', false, 14);
+    expect(p.rev?.lc1).toEqual({ n: 0, due: 15 });
+    expect(p.revDays).toEqual({ 11: 1, 14: 1 });
+  });
+  it('shows at most three items, however long you were away', () => {
+    let p = emptyProgress();
+    for (const k of ['j01', 'j02', 'j03', 'j04', 'j05']) p = complete(p, k, 30, 1);
+    expect(dueRevisions(p, 400)).toHaveLength(3);
+  });
+  it('undoes a completion completely', () => {
+    const p = uncomplete(complete(emptyProgress(), 'j01', 30, 5), 'j01', 30);
+    expect([p.done.j01, p.log?.j01, p.rev?.j01, p.xp]).toEqual([false, undefined, undefined, 0]);
+  });
+  it('describes queue items and lists solved problems with their dates', () => {
+    const p = complete(complete(emptyProgress(), 'lc1', 20, 3), articleKey('design-a-load-balancer'), 20, 4);
+    expect(describeKey('lc1')?.title).toBe('1. Two Sum');
+    expect(describeKey('vb:design-a-load-balancer')?.external).toBe('https://www.vidya-bodha.com/articles/design-a-load-balancer');
+    expect(describeKey('j01')?.track).toBe('java');
+    expect(solvedProblems(p).map((r) => [r.key, r.solvedOn])).toEqual([['lc1', 3]]);
+  });
+  it('summarises each week', () => {
+    const now = new Date(2026, 10, 25, 12); // a Wednesday
+    const t = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+    let p = complete(emptyProgress(), articleKey(ARTICLES[0]), 20, t);
+    p = complete(p, 'a01', 30, t - 1);
+    p = complete(p, 'j01', 30, t - 7);
+    const [cur, prev] = weeklySummaries(p, 2, now);
+    expect([cur.articles, cur.sessions, cur.per.ai]).toEqual([1, 1, 1]);
+    expect([prev.sessions, prev.per.java]).toEqual([1, 1]);
   });
 });
 
@@ -93,6 +163,19 @@ describe('merging two devices', () => {
     expect([m.xp, m.streak, m.last, m.start]).toEqual([70, 3, 20, 3]);
     expect(m.solved.lc1).toBe(true);
     expect(m.pos.y).toBeUndefined(); // y is done, so its bookmark is dropped
+  });
+  it('merges completion days and revision state', () => {
+    const a: ProgressData = { ...emptyProgress(), log: { x: 5, y: 9 }, rev: { x: { n: 2, due: 30 } }, revDays: { 7: 2 } };
+    const b: ProgressData = { ...emptyProgress(), log: { x: 4 }, rev: { x: { n: 1, due: 12 }, z: { n: 0, due: 3 } }, revDays: { 7: 1, 8: 1 } };
+    const m = mergeProgress(a, b);
+    expect(m.log).toEqual({ x: 4, y: 9 });
+    expect(m.rev).toEqual({ x: { n: 2, due: 30 }, z: { n: 0, due: 3 } });
+    expect(m.revDays).toEqual({ 7: 2, 8: 1 });
+  });
+  it('accepts old copies without the 2.0 fields', () => {
+    const old = { ...emptyProgress() } as ProgressData;
+    delete old.log; delete old.rev; delete old.revDays;
+    expect(mergeProgress(old, old).log).toEqual({});
   });
   it('lets a reset win over an older copy, in either order', () => {
     const old: ProgressData = { ...emptyProgress(), done: { w1d1: true }, xp: 90, epoch: 0 };

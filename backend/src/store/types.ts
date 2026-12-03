@@ -22,6 +22,12 @@ export interface ProgressData {
   last: number | null;
   start: number | null;
   epoch?: number;
+  /** Day (days since 1970) each item was completed: sessions, articles (vb:slug) and problems (lc123). */
+  log?: Record<string, number>;
+  /** Spaced-revision state per item: n = how many good revisions, due = day it comes back. */
+  rev?: Record<string, { n: number; due: number }>;
+  /** How many revisions were done on each day. */
+  revDays?: Record<string, number>;
 }
 
 export interface Progress {
@@ -63,7 +69,7 @@ export type NewJob = Omit<Job, 'id' | 'userId' | 'updatedAt'>;
 export type NewHackathon = Omit<Hackathon, 'id' | 'userId' | 'updatedAt'>;
 
 export function emptyProgress(): ProgressData {
-  return { done: {}, solved: {}, notes: {}, read: {}, tchk: {}, pos: {}, speak: {}, days: {}, xp: 0, streak: 0, last: null, start: null, epoch: 0 };
+  return { done: {}, solved: {}, notes: {}, read: {}, tchk: {}, pos: {}, speak: {}, days: {}, xp: 0, streak: 0, last: null, start: null, epoch: 0, log: {}, rev: {}, revDays: {} };
 }
 
 /** One row in the admin user list. Never includes the password hash. */

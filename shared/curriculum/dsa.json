@@ -1,0 +1,286 @@
+{
+ "note": "Reuses the existing 72 DSA sessions (ids unchanged so progress carries over), reordered into the requested topic sequence. 'brute' gives the brute-force idea for each problem; the optimized solution and complexity already live with each problem.",
+ "units": [
+  {
+   "title": "Arrays and strings",
+   "ids": [
+    "w1d1",
+    "w1d2",
+    "w1d3",
+    "w1d4",
+    "w2d1",
+    "w2d5",
+    "w2d6"
+   ]
+  },
+  {
+   "title": "Hashing and prefix sums",
+   "ids": [
+    "w1d5",
+    "w2d2",
+    "w2d3",
+    "w1d6",
+    "w2d4",
+    "w1d7",
+    "w2d7"
+   ]
+  },
+  {
+   "title": "Two pointers",
+   "ids": [
+    "w3d1",
+    "w3d2",
+    "w3d3"
+   ]
+  },
+  {
+   "title": "Sliding window",
+   "ids": [
+    "w3d4",
+    "w3d5",
+    "w3d6",
+    "w3d7"
+   ]
+  },
+  {
+   "title": "Binary search",
+   "ids": [
+    "w4d1",
+    "w4d2",
+    "w4d3",
+    "w4d4",
+    "w4d5",
+    "w4d6",
+    "w4d7"
+   ]
+  },
+  {
+   "title": "Linked lists",
+   "ids": [
+    "w5d4",
+    "w5d5",
+    "w5d6"
+   ]
+  },
+  {
+   "title": "Stacks and queues",
+   "ids": [
+    "w5d1",
+    "w5d2",
+    "w5d3",
+    "w5d7"
+   ]
+  },
+  {
+   "title": "Recursion",
+   "ids": [
+    "w6d1"
+   ]
+  },
+  {
+   "title": "Backtracking",
+   "ids": [
+    "w6d2",
+    "w6d3",
+    "w6d4",
+    "w6d5",
+    "w6d6",
+    "w6d7"
+   ]
+  },
+  {
+   "title": "Trees and BSTs",
+   "ids": [
+    "w7d1",
+    "w7d2",
+    "w7d3",
+    "w7d4",
+    "w7d5",
+    "w7d6",
+    "w7d7",
+    "dsa66"
+   ]
+  },
+  {
+   "title": "Heaps and priority queues",
+   "ids": [
+    "dsa50",
+    "dsa51",
+    "dsa67"
+   ]
+  },
+  {
+   "title": "Graphs",
+   "ids": [
+    "dsa52",
+    "dsa53",
+    "dsa54",
+    "dsa55",
+    "dsa56"
+   ]
+  },
+  {
+   "title": "Greedy",
+   "ids": [
+    "dsa64",
+    "dsa65"
+   ]
+  },
+  {
+   "title": "Dynamic programming",
+   "ids": [
+    "dsa57",
+    "dsa58",
+    "dsa59",
+    "dsa60",
+    "dsa61",
+    "dsa62",
+    "dsa63"
+   ]
+  },
+  {
+   "title": "Interview readiness (optional)",
+   "ids": [
+    "dsa68",
+    "dsa69",
+    "dsa70",
+    "dsa71",
+    "dsa72"
+   ]
+  }
+ ],
+ "brute": {
+  "3sum": "Try every triple i<j<k and keep sums of zero in a set: O(n³).",
+  "add-two-numbers": "Convert both lists to numbers, add them and rebuild a list. It overflows for long lists, which is why you add digit by digit with a carry.",
+  "binary-search": "Scan left to right until you find the target: O(n).",
+  "binary-tree-inorder-traversal": "The recursive version is already simple, O(n). The follow-up asks for an explicit stack instead of recursion.",
+  "binary-tree-level-order-traversal": "Compute the height, then collect each level with a separate DFS per depth: O(n·h).",
+  "binary-tree-maximum-path-sum": "For every node as the top of the path, recompute the best downward paths from scratch: O(n²).",
+  "binary-tree-preorder-traversal": "Recursion is O(n) and fine. The follow-up asks for an explicit stack.",
+  "binary-tree-right-side-view": "Collect all nodes per level (as in level order), then take the last of each level: same O(n), but more memory than needed.",
+  "burst-balloons": "Try every order of bursting balloons (n! orders) and simulate the coins.",
+  "capacity-to-ship-packages-within-d-days": "Try every capacity from max(weights) up to sum(weights), simulating the days each time: O(n·sum).",
+  "car-fleet": "Simulate time step by step, merging cars that catch up. Slow and fiddly with fractional times.",
+  "climbing-stairs": "Plain recursion f(n) = f(n-1) + f(n-2) without memo: O(2ⁿ).",
+  "clone-graph": "There's no real brute force. A naive copy without a visited map loops forever on cycles.",
+  "coin-change": "Recursively try every coin at every step with no memo: exponential.",
+  "combination-sum": "Generate every multiset of candidates up to the target and check the sum: exponential with heavy duplication.",
+  "combination-sum-ii": "Generate all subsets, keep those summing to the target, and dedupe with a set of sorted lists: O(2ⁿ·n).",
+  "combinations": "Generate all 2ⁿ subsets and keep those of size k.",
+  "combine-two-tables": "A correlated subquery per person row to look up their address works, but a LEFT JOIN is the right tool.",
+  "concatenation-of-array": "Already O(n). There's nothing slower worth doing.",
+  "construct-binary-tree-from-preorder-and-inorder-traversal": "For each preorder root, linearly search for it in inorder to split: O(n²).",
+  "container-with-most-water": "Try every pair of lines and compute the area: O(n²).",
+  "contains-duplicate": "Compare every pair: O(n²). Or sort first: O(n log n).",
+  "course-schedule": "For each course, run a DFS to check whether it reaches itself (a cycle): O(V·(V+E)).",
+  "course-schedule-ii": "Repeatedly scan all courses for one whose prerequisites are all taken: O(V²+VE).",
+  "daily-temperatures": "For each day, scan forward until you find a warmer day: O(n²).",
+  "department-highest-salary": "For each employee, run a subquery for the max salary in their department. It works, but GROUP BY or a window function is cleaner.",
+  "design-add-and-search-words-data-structure": "Store words in a list and compare each against the pattern character by character: O(total chars) per search.",
+  "diameter-of-binary-tree": "For every node, compute the left and right heights separately: O(n²) on skewed trees.",
+  "edit-distance": "Recursively try insert, delete and replace at every mismatch with no memo: O(3^(m+n)).",
+  "fibonacci-number": "Plain recursion: O(2ⁿ) because subproblems repeat.",
+  "find-first-and-last-position-of-element-in-sorted-array": "Linear scan for the first and last index: O(n).",
+  "find-median-from-data-stream": "Keep a list and sort it on every findMedian: O(n log n) per query.",
+  "find-minimum-in-rotated-sorted-array": "Linear scan for the minimum: O(n).",
+  "find-peak-element": "Linear scan for any i with nums[i] > its neighbours: O(n).",
+  "find-pivot-index": "For each index, sum the left and right sides from scratch: O(n²).",
+  "first-bad-version": "Call isBadVersion on 1, 2, 3, ... until the first true: O(n) API calls.",
+  "first-unique-character-in-a-string": "For each character, count its occurrences across the whole string: O(n²).",
+  "flood-fill": "DFS is already the straightforward approach. The trap is not handling newColor == oldColor, which loops forever.",
+  "gas-station": "Try every start station and simulate a full loop: O(n²).",
+  "generate-parentheses": "Generate all 2^(2n) strings of brackets and keep the valid ones.",
+  "group-anagrams": "Compare each word with every group's key by sorting both each time: O(n²·k log k).",
+  "house-robber": "Recursively choose rob or skip at every house with no memo: O(2ⁿ).",
+  "house-robber-ii": "Same exponential recursion, plus a circular check on the first and last house.",
+  "implement-queue-using-stacks": "On every pop, move all elements to the second stack and back: O(n) per operation.",
+  "implement-trie-prefix-tree": "Store words in a list and check startsWith by scanning all words: O(total chars) per query.",
+  "invert-binary-tree": "Recursion is already optimal, O(n). There's nothing simpler.",
+  "isomorphic-strings": "For each pair of positions i and j, check that s matches t on equality: O(n²).",
+  "jump-game": "From each index, recursively try every jump length: exponential.",
+  "koko-eating-bananas": "Try every speed from 1 to max(piles), simulating the hours each time: O(n·max).",
+  "kth-largest-element-in-a-stream": "Keep a list and sort it after every add: O(n log n) per add.",
+  "kth-largest-element-in-an-array": "Sort the array and index it: O(n log n).",
+  "kth-smallest-element-in-a-bst": "Collect all values with any traversal, sort them, and index: O(n log n).",
+  "letter-combinations-of-a-phone-number": "This is inherently exponential (4ⁿ outputs). Backtracking is the clean way to enumerate them.",
+  "linked-list-cycle": "Store every visited node in a HashSet: O(n) time and O(n) space.",
+  "longest-common-prefix": "For each prefix length of the first word, check every word: O(n·m), which is essentially the vertical scan.",
+  "longest-common-subsequence": "Recursively match or skip characters with no memo: O(2^(m+n)).",
+  "longest-consecutive-sequence": "Sort, then scan for runs: O(n log n). Or for each number, count upward by repeated lookups: O(n²).",
+  "longest-increasing-subsequence": "Try all 2ⁿ subsequences and check that each is increasing.",
+  "longest-palindromic-substring": "Check every substring for being a palindrome: O(n³).",
+  "longest-repeating-character-replacement": "For every substring, count the most frequent character and check that length − maxFreq ≤ k: O(n²·26).",
+  "longest-substring-without-repeating-characters": "Check every substring for unique characters: O(n³), or O(n²) with a set per start.",
+  "lowest-common-ancestor-of-a-binary-tree": "Find the root-to-node paths for p and q, then compare them: O(n) with extra space. Fine, but two passes.",
+  "lru-cache": "Keep a list ordered by use and move items with a linear search on every get and put: O(n).",
+  "majority-element": "Count each element with a nested loop: O(n²). Or a HashMap: O(n) space.",
+  "maximum-average-subarray-i": "Sum every window of size k from scratch: O(n·k).",
+  "maximum-depth-of-binary-tree": "Recursion is already O(n). Level-order BFS is the alternative.",
+  "maximum-number-of-vowels-in-a-substring-of-given-length": "Count vowels in every window from scratch: O(n·k).",
+  "merge-intervals": "Repeatedly scan all pairs and merge any overlap until nothing changes: O(n²) or worse.",
+  "merge-k-sorted-lists": "Put every node in a list, sort it, and relink: O(N log N). Or merge lists one by one: O(k·N).",
+  "merge-sorted-array": "Copy nums2 into the end of nums1 and sort: O((m+n) log(m+n)).",
+  "merge-two-sorted-lists": "Collect all values, sort them and build a new list: O(n log n) with extra space.",
+  "middle-of-the-linked-list": "Count the length in one pass, then walk to length/2: two passes.",
+  "min-cost-climbing-stairs": "Plain recursion over both step choices with no memo: O(2ⁿ).",
+  "min-stack": "On getMin, scan the whole stack: O(n) per query.",
+  "minimum-path-sum": "Recursively try right or down from every cell with no memo: exponential.",
+  "minimum-size-subarray-sum": "Check the sum of every subarray: O(n²) with running sums.",
+  "minimum-window-substring": "Check every substring for containing all of t's characters: O(n²·|charset|).",
+  "move-zeroes": "Copy non-zeros into a new array and pad with zeros: O(n) time but O(n) extra space.",
+  "n-queens": "Try every placement of n queens on n² squares and validate each: astronomically many.",
+  "network-delay-time": "Bellman-Ford style: relax every edge n−1 times, O(V·E). It works, but it's slower than Dijkstra.",
+  "next-greater-element-i": "For each nums1 value, find it in nums2 and scan right for a greater value: O(m·n).",
+  "non-overlapping-intervals": "Try every subset of intervals to keep and check for overlaps: O(2ⁿ).",
+  "number-of-islands": "DFS or BFS is the standard approach. The naive mistake is not marking cells visited, which re-counts islands.",
+  "number-of-provinces": "DFS from each unvisited city is already efficient. The brute version recomputes reachability per pair: O(n³).",
+  "pacific-atlantic-water-flow": "From every cell, run a DFS to see whether it reaches both oceans: O((mn)²).",
+  "palindrome-partitioning": "Generate all 2^(n−1) partitions and check every piece for being a palindrome.",
+  "partition-equal-subset-sum": "Try all 2ⁿ subsets for a sum of total/2.",
+  "path-sum": "Recursion to every leaf is already O(n).",
+  "permutation-in-string": "Generate every permutation of s1 and search for it in s2: O(n!·m).",
+  "permutations": "This is inherently n!. Backtracking with a used[] array is the clean way to enumerate.",
+  "powx-n": "Multiply x by itself n times: O(n), which is too slow for n up to 2³¹.",
+  "product-of-array-except-self": "For each index, multiply all the other elements: O(n²). Division fails with zeros.",
+  "range-sum-query-immutable": "Loop from left to right on every query: O(n) per query.",
+  "ransom-note": "For each note letter, search for and remove it from the magazine string: O(n·m).",
+  "remove-duplicates-from-sorted-array": "Copy unique values into a new array: O(n) extra space.",
+  "remove-nth-node-from-end-of-list": "Count the length, then walk to length − n: two passes.",
+  "reorder-list": "Copy the nodes into an array and relink using two indices: O(n) extra space.",
+  "reverse-linked-list": "Push every node onto a stack and pop to relink: O(n) extra space.",
+  "reverse-string": "Build a new reversed array: O(n) extra space.",
+  "reverse-words-in-a-string": "Split, reverse and join is the simple version, and fine in Java. The in-place char[] version is the follow-up.",
+  "rotting-oranges": "Simulate minute by minute, scanning the whole grid each time: O((mn)²).",
+  "running-sum-of-1d-array": "Recompute each prefix sum from scratch: O(n²).",
+  "same-tree": "Recursion is already O(n).",
+  "search-a-2d-matrix": "Scan every cell: O(m·n).",
+  "search-a-2d-matrix-ii": "Scan every cell: O(m·n). Or binary search each row: O(m log n).",
+  "search-in-rotated-sorted-array": "Linear scan: O(n).",
+  "search-insert-position": "Linear scan for the first value ≥ target: O(n).",
+  "second-highest-salary": "Sort salaries in descending order in application code, skipping duplicates. In SQL, use DISTINCT, ORDER BY and OFFSET, or MAX below MAX.",
+  "sliding-window-maximum": "Compute the max of every window from scratch: O(n·k).",
+  "sort-array-by-parity": "Build a new array with evens first, then odds: O(n) extra space.",
+  "sort-colors": "Sort with any library sort: O(n log n). Or counting sort in two passes.",
+  "spiral-matrix": "Simulate with a visited matrix and direction changes: O(mn) extra space.",
+  "split-array-largest-sum": "Try every way to place k−1 cuts and take the best largest-sum: exponential.",
+  "sqrtx": "Try i = 0, 1, 2, ... while i·i ≤ x: O(√x).",
+  "squares-of-a-sorted-array": "Square every value, then sort: O(n log n).",
+  "subarray-sum-equals-k": "Sum every subarray: O(n²) with running sums.",
+  "subsets": "This is inherently 2ⁿ. Iterate bitmasks from 0 to 2ⁿ−1, or backtrack.",
+  "subsets-ii": "Generate all subsets and dedupe with a set of sorted lists.",
+  "task-scheduler": "Simulate time slot by slot, choosing a ready task each time: O(time·26).",
+  "top-k-frequent-elements": "Count with a map, then sort all entries by frequency: O(n log n).",
+  "transpose-matrix": "Already O(mn) with a new matrix. That's the simple solution.",
+  "two-sum": "Check every pair i<j: O(n²).",
+  "two-sum-ii-input-array-is-sorted": "Check every pair, or binary search for the complement of each element: O(n log n).",
+  "unique-paths": "Recursively count paths going right or down with no memo: exponential.",
+  "valid-anagram": "Sort both strings and compare: O(n log n).",
+  "valid-palindrome": "Build a cleaned, lowercased copy and compare it with its reverse: O(n) extra space.",
+  "valid-parentheses": "Repeatedly delete \"()\", \"[]\" and \"{}\" until nothing changes: O(n²).",
+  "validate-binary-search-tree": "For every node, check all values in the left subtree are smaller and the right ones larger: O(n²).",
+  "word-break": "Recursively try every prefix that's a dictionary word with no memo: O(2ⁿ).",
+  "word-ladder": "DFS over all transformation sequences: exponential, and it doesn't find the shortest path.",
+  "word-pattern": "For each pair of positions, check that the pattern letters and words agree on equality: O(n²).",
+  "word-search": "Backtracking from every cell is the intended approach. The naive bug is reusing a cell within one path."
+ }
+}

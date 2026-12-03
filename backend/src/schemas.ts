@@ -19,7 +19,7 @@ export const refreshSchema = z.object({ refreshToken: z.string().min(10).max(200
 export const progressDataSchema = z.object({
   done: flags.default({}),
   solved: flags.default({}),
-  notes: z.record(z.string().max(120), z.string().max(2000)).default({}),
+  notes: z.record(z.string().max(120), z.string().max(6000)).default({}),
   read: z.record(z.string().max(400), z.boolean()).default({}),
   tchk: flags.default({}),
   pos: z.record(z.string().max(120), z.object({ t: z.string().max(20), s: z.number().int().min(0).max(20) })).default({}),
@@ -30,6 +30,9 @@ export const progressDataSchema = z.object({
   last: z.number().int().nullable().default(null),
   start: z.number().int().nullable().default(null),
   epoch: z.number().int().min(0).max(1_000_000).default(0),
+  log: z.record(z.string().max(120), z.number().int()).default({}),
+  rev: z.record(z.string().max(120), z.object({ n: z.number().int().min(0).max(50), due: z.number().int() })).default({}),
+  revDays: z.record(z.string().max(20), z.number().int().min(0).max(1000)).default({}),
 });
 
 export const saveProgressSchema = z.object({

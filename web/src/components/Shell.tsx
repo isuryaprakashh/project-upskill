@@ -1,11 +1,11 @@
-import { currentStreak, week } from '@upskill/shared';
+import { ARTICLES, currentStreak, trackProgress } from '@upskill/shared';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { getSession } from '../lib/api';
 import { useProgress, useSyncStatus } from '../lib/progress';
 import { Icon, ICONS, Toast } from './ui';
 
-const NAV: [string, string, string][] = [['/', 'Today', ICONS.today], ['/tracks', 'Tracks', ICONS.tracks], ['/career', 'Career', ICONS.career], ['/library', 'Library', ICONS.library]];
+const NAV: [string, string, string][] = [['/', 'Today', ICONS.today], ['/tracks', 'Tracks', ICONS.tracks], ['/progress', 'Progress', ICONS.progress], ['/career', 'Career', ICONS.career]];
 
 function useTheme() {
   const [dark, setDark] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark');
@@ -23,7 +23,7 @@ export function Shell() {
   const sync = useSyncStatus();
   const { dark, flip } = useTheme();
   const loc = useLocation();
-  const full = loc.pathname.startsWith('/s/');
+  const full = loc.pathname.startsWith('/s/') || loc.pathname.startsWith('/a/');
   const streak = currentStreak(p);
   useEffect(() => {
     document.body.classList.toggle('full', full);
@@ -45,7 +45,7 @@ export function Shell() {
         <div className="foot">
           <NavLink to="/library/account" className="acct" style={{ textDecoration: 'none' }}><span className="avatar" aria-hidden="true">{(getSession()?.user.name ?? '?').slice(0, 1).toUpperCase()}</span><span><b>{getSession()?.user.name}</b><span>Account and settings</span></span></NavLink>
           <button className="btn s w" style={{ marginBottom: 12 }} onClick={flip}><Icon d={dark ? ICONS.sun : ICONS.moon} />{dark ? 'Light mode' : 'Dark mode'}</button>
-          <div>Week {week(p)} of 24</div>
+          <div>{trackProgress(p, 'sd').done} of {ARTICLES.length} articles read</div>
           <div>{streak}-day streak</div>
           <div className="sync" aria-live="polite">{syncText}</div>
         </div>

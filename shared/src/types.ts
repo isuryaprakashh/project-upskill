@@ -1,4 +1,7 @@
-export type TrackId = 'dsa' | 'sd' | 'build' | 'research' | 'review' | 'speak' | 'read';
+/** The four learning tracks. sd is the Vidya Bodha System Design track. */
+export type TrackId = 'sd' | 'java' | 'dsa' | 'ai';
+/** Tracks made of sessions (System Design is made of articles). */
+export type SessionTrack = 'java' | 'dsa' | 'ai';
 
 export interface Track { id: TrackId; name: string; full: string; icon: string; days: string }
 
@@ -7,6 +10,8 @@ export interface QuizQuestion { q: string; options: string[]; answer: number; wh
 export interface Problem {
   num: number; slug: string; title: string; level: 'Easy' | 'Medium' | 'Hard';
   ask?: string; hints?: string[]; solution?: string; complexity?: string; mistake?: string; boss?: boolean;
+  /** The brute-force idea, before the optimized solution. */
+  brute: string;
 }
 
 export interface Lesson {
@@ -19,21 +24,40 @@ export interface Lesson {
   oneLine: string; recap: string[];
 }
 
-export interface LessonSession { id: string; track: 'dsa'; kind: 'lesson'; title: string; minutes: number; boss: boolean; quizLabel: string; quiz: QuizQuestion[]; problems: Problem[]; lesson: Lesson }
-export interface OutlineSession { id: string; track: 'dsa'; kind: 'outline'; title: string; learn: string; problems: Problem[] }
-export interface DesignSession { id: string; track: 'sd'; kind: 'design'; title: string; articles: { title: string; url: string; key: string }[]; aws: string; awsWhat: string; lab: string[]; speak: string }
-export interface ChecklistSession { id: string; track: 'build' | 'research'; kind: 'checklist'; title: string; why: string; steps: string[]; result: string; template?: string | null }
-export interface ReviewSession { id: string; track: 'review'; kind: 'review'; title: string; star: string }
+interface Base { id: string; title: string; unit: string }
+export interface LessonSession extends Base { track: 'dsa'; kind: 'lesson'; minutes: number; boss: boolean; quizLabel: string; quiz: QuizQuestion[]; recallOf?: string; problems: Problem[]; lesson: Lesson }
+export interface OutlineSession extends Base { track: 'dsa'; kind: 'outline'; learn: string; problems: Problem[] }
+/** A Java/Backend or Python/AI lesson. */
+export interface TopicSession extends Base {
+  track: 'java' | 'ai'; kind: 'topic'; minutes: number;
+  goal: string; why: string; learn: string[];
+  code: { label: string; text: string };
+  pitfalls: string[]; practice: string[];
+  /** Prerequisite check: if you can answer these, you may mark the lesson as known. */
+  check: { q: string; a: string }[];
+  /** How this lesson connects to the learner's scene-classification paper. */
+  paper?: string;
+}
+export type Session = LessonSession | OutlineSession | TopicSession;
 
-export type Session = LessonSession | OutlineSession | DesignSession | ChecklistSession | ReviewSession;
-export type SessionTrack = 'dsa' | 'sd' | 'build' | 'research' | 'review';
-
-export interface LibrarySection { section: string; by: string; items: { title: string; url: string; key: string }[] }
+export type Tier = 'Core' | 'Recommended' | 'Advanced' | 'Optional';
+export interface VidyaPath { id: string; title: string; level: string; blurb: string; count: number; url: string }
+export interface Article {
+  id: string; title: string; url: string; path: string; pathPos: number; category: string;
+  published: string; minutes: number; description: string; difficulty: string | null;
+  seq: number; tier: Tier;
+  /** The AWS service that implements the concept, shown after the article is read. */
+  aws?: { service: string; url: string; what: string };
+}
 
 export interface Content {
-  version: number; weeks: number; tracks: Track[];
+  version: number;
+  tracks: Track[];
+  /** Weekday (0 = Sunday) to the one track session of that day. */
+  schedule: SessionTrack[];
+  vidya: { source: string; author: string; auditedOn: string; note: string; paths: VidyaPath[]; articles: Article[] };
   sessions: Record<SessionTrack, Session[]>;
-  library: LibrarySection[];
+  units: Record<SessionTrack, { title: string; ids: string[] }[]>;
   whereToLook: { heading: string; items: { name: string; url: string }[] }[];
   templates: { title: string; text: string }[];
 }
@@ -51,6 +75,12 @@ export interface ProgressData {
   xp: number; streak: number; last: number | null; start: number | null;
   /** Goes up by one on every reset, so a reset wins over older copies on other devices. */
   epoch?: number;
+  /** Day each item was completed: session ids, articles (vb:slug) and problems (lc123). */
+  log?: Record<string, number>;
+  /** Spaced revision per item: n = good revisions so far, due = the day it comes back. */
+  rev?: Record<string, { n: number; due: number }>;
+  /** Revisions done per day. */
+  revDays?: Record<string, number>;
 }
 
 export type JobStatus = 'Saved' | 'Applied' | 'OA' | 'Interview' | 'Offer' | 'Rejected';

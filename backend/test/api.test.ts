@@ -98,6 +98,18 @@ describe('progress', () => {
     await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 0, data: { ...emptyProgress(), epoch: 2 } });
     expect((await request(app).get('/progress').set(bearer(s.accessToken))).body.data.epoch).toBe(2);
   });
+  it('stores the 2.0 fields: completion days, revision queue and article notes', async () => {
+    const s = await signUp();
+    const data = { ...emptyProgress(), done: { 'vb:design-a-load-balancer': true }, notes: { 'vb:design-a-load-balancer': 'x'.repeat(5000) }, log: { 'vb:design-a-load-balancer': 20425 }, rev: { 'vb:design-a-load-balancer': { n: 1, due: 20428 } }, revDays: { 20425: 2 } };
+    expect((await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 0, data })).status).toBe(200);
+    const got = (await request(app).get('/progress').set(bearer(s.accessToken))).body.data;
+    expect([got.log, got.rev, got.revDays, got.notes['vb:design-a-load-balancer'].length]).toEqual([data.log, data.rev, data.revDays, 5000]);
+  });
+  it('still accepts progress saved before 2.0, without the new fields', async () => {
+    const s = await signUp();
+    const { log: _l, rev: _r, revDays: _d, ...old } = emptyProgress();
+    expect((await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 0, data: old })).status).toBe(200);
+  });
 
   it('rejects invalid data and keeps users separate', async () => {
     const s = await signUp();
