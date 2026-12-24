@@ -1,6 +1,6 @@
 import { content, todayArticle, today } from '@upskill/shared';
 import type { TaskDefinition, TaskOccurrence } from '@upskill/shared';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProgress, updateProgress } from '../lib/progress';
 import { toast } from '../components/ui';
@@ -59,7 +59,7 @@ export function TodoPage() {
   };
 
   // Generate today's fixed occurrences idempotently on mount/state change.
-  if (!todays.length || state.definitions.some(d => d.active && d.recurrence === 'daily' && !todays.some(o => o.definitionId === d.id))) ensureToday();
+  useEffect(() => { ensureToday(); }, [day, state.definitions, state.occurrences]);
 
   return <div className="todo-page">
     <div className="phead"><div><h1>To-do</h1><p className="muted">A small, consistent plan. Missed habits stay attached to their original date.</p></div><span className="meta">{new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</span></div>
