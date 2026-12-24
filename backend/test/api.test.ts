@@ -110,12 +110,16 @@ describe('progress', () => {
     expect((await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 1, data: invalidDate })).status).toBe(400);
   });
 
-  it('defaults task state when an older client omits the new field', async () => {
+  it('preserves task state when an older client omits the new field', async () => {
     const s = await signUp();
+    const tasks = {
+      definitions: [{ id: 'daily-dsa', title: 'Solve DSA', kind: 'dsa', recurrence: 'daily', active: true }],
+      occurrences: [{ id: 'daily-dsa:2026-12-24', definitionId: 'daily-dsa', dueDate: '2026-12-24', status: 'completed', completedAt: '2026-12-24T09:00:00Z' }],
+    };
+    expect((await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 0, data: { ...emptyProgress(), tasks } })).status).toBe(200);
     const { tasks: _tasks, ...old } = emptyProgress();
-    const put = await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 0, data: old });
-    expect(put.status).toBe(200);
-    expect((await request(app).get('/progress').set(bearer(s.accessToken))).body.data.tasks).toEqual({ definitions: [], occurrences: [] });
+    expect((await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 1, data: old })).status).toBe(200);
+    expect((await request(app).get('/progress').set(bearer(s.accessToken))).body.data.tasks).toEqual(tasks);
   });
 
   it('stores the reset counter', async () => {
