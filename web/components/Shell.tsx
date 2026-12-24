@@ -12,6 +12,7 @@ import { Icon, ICONS, Toast } from './ui';
 const NAV: [string, string, string][] = [
   ['/', 'To-do', ICONS.today],
   ['/career', 'Career', ICONS.career],
+  ['/notepad', 'Notepad', 'M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM14 3v5h5M8 13h8M8 17h5'],
   ['/admin', 'Admin', 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z'],
 ];
 

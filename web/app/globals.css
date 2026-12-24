@@ -881,6 +881,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:3px 
 .panel{max-height:calc(100dvh - 32px);padding:20px 20px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 24px 64px rgba(0,0,0,.28)}
 .panel .field{margin:0 0 10px}
 .sheet-actions{position:sticky;bottom:0;background:var(--surface);padding-top:12px;margin-top:6px;border-top:1px solid var(--line)}
+/* ---------- Notepad ---------- */
+.notepad-page{max-width:1040px;margin:0 auto}
+.notepad-grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:860px){.notepad-grid{grid-template-columns:250px minmax(0,1fr);align-items:start}}
+.notepad-side{padding:12px}
+.np-item{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:10px 10px;margin-bottom:2px;transition:background-color var(--motion-normal) var(--ease-out)}
+.np-item:hover{background:var(--surface2)}
+.np-item.on{background:var(--primary-soft);color:var(--primary)}
+.np-item b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-item span{display:block;font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.np-item.on span{color:var(--ink2)}
+.notepad-editor{display:flex;flex-direction:column;min-height:460px}
+.np-title{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:4px 0!important;font-family:"Bricolage Grotesque",Georgia,serif;font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.np-body{flex:1;min-height:340px;resize:vertical;font-size:15px;line-height:1.65;background:var(--surface2);border-radius:12px;padding:14px}
+.np-foot{justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .badge{border-radius:999px;padding:4px 10px;font-size:11.5px;letter-spacing:.015em}
 .kpi div,.kpi4 div{border-radius:15px;background:var(--surface);border-color:var(--line);padding:16px}
 .kpi b,.kpi4 b{font-family:"Bricolage Grotesque",sans-serif;font-size:27px;font-weight:500;letter-spacing:-.035em}
