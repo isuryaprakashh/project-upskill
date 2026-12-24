@@ -422,3 +422,140 @@ input,select,textarea { border-color:var(--line2); }
 .todo-page .seg{overflow-x:auto}
 .todo-page .card{margin-bottom:12px}
 @media(max-width:600px){.todo-focus{padding:17px}.todo-focus .row{flex-wrap:wrap}.todo-add{align-items:stretch}.todo-add .btn{white-space:nowrap}}
+
+
+/* ---------- Indus-inspired workspace refinement ---------- */
+:root{
+  --bg:#FAF9F6;
+  --surface:#FFFFFF;
+  --surface2:#F4F2EE;
+  --line:#E9E6E0;
+  --line2:#D8D4CC;
+  --ink:#242321;
+  --ink2:#55524D;
+  --ink3:#77736C;
+  --ink4:#A19B91;
+  --primary:#5147B8;
+  --primary-ink:#FFFFFF;
+  --primary-soft:#EFEDFA;
+  --ok:#28765E;
+  --ok-soft:#E8F3EE;
+  --warn:#94611B;
+  --warn-soft:#F8F0E2;
+  --bad:#B44A43;
+  --bad-soft:#F9ECEA;
+  --r:18px;
+  --rs:12px;
+  --shadow:0 1px 2px rgba(35,31,25,.025);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#141412;--surface:#1D1D1A;--surface2:#262621;--line:#34332D;--line2:#45443B;
+  --ink:#F3F0E9;--ink2:#D2CEC4;--ink3:#AAA59A;--ink4:#827D73;
+  --primary:#A49AEF;--primary-ink:#191725;--primary-soft:#302C46;
+  --ok:#82C3A8;--ok-soft:#20362E;--warn:#D9B579;--warn-soft:#3B3020;--bad:#E39A91;--bad-soft:#3D2725;
+}
+body{background:var(--bg);color:var(--ink);font-family:"Instrument Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.005em}
+h1,h2,.q,.tl .tt,.tl .v,.brand,.timer{font-family:"Bricolage Grotesque","Instrument Sans",sans-serif}
+h1{font-size:clamp(32px,3.2vw,43px);line-height:1.08;letter-spacing:-.035em;font-weight:500;margin-bottom:10px}
+h2{font-size:20px;font-weight:600;letter-spacing:-.025em}
+.muted{color:var(--ink3)}
+/* Desktop navigation becomes a quiet product rail. */
+@media(min-width:960px){
+  .side{width:252px;background:var(--bg);border-right:1px solid var(--line);padding:26px 18px}
+  .side .brand{padding:3px 10px 34px;font-size:17px;letter-spacing:-.025em}
+  .logo{width:30px;height:30px;border-radius:10px;background:var(--ink);color:#F8F6F1;font-family:"Bricolage Grotesque",sans-serif;font-size:14px}
+  .side .navb{min-height:46px;padding:0 13px;border-radius:12px;font-size:14px;font-weight:550;color:var(--ink3);gap:12px;margin:2px 0}
+  .side .navb.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(35,31,25,.04);border:1px solid var(--line)}
+  .side .navb.on .ico{color:var(--primary)}
+  .side .navb .ico{width:18px;height:18px}
+  .side .foot{padding:12px 8px 4px;font-size:12.5px;line-height:1.8}
+  .side .acct{padding:10px;border:1px solid var(--line);background:var(--surface);border-radius:14px;margin-bottom:16px}
+  .main{max-width:1160px;margin-left:252px;padding:44px clamp(28px,4vw,64px) 64px}
+}
+.topbar{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);border-bottom-color:var(--line)}
+.topbar .in{height:62px}
+.topbar .brand{font-size:15px}
+.topbar .logo{background:var(--ink);color:#F8F6F1}
+.bnav{background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(18px);border-top-color:var(--line)}
+.navb{font-size:11px;letter-spacing:.01em;gap:4px}
+.navb.on{color:var(--primary)}
+/* Spacious, quiet surfaces with one clear action. */
+.card,.tl,.art,.slot{border-radius:var(--r);border-color:var(--line);box-shadow:none}
+.card{padding:20px}
+@media(min-width:960px){.card{padding:24px}}
+.btn{min-height:42px;border-radius:999px;padding:0 17px;font-size:13.5px;font-weight:600;letter-spacing:.005em}
+.btn.p{background:var(--primary);color:var(--primary-ink)}
+.btn.p:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.s{background:var(--surface);border-color:var(--line2);color:var(--ink2)}
+.btn.s:hover{background:var(--surface2);border-color:var(--ink4)}
+.btn.g{border-radius:999px}
+input,select,textarea{border-radius:12px;border-color:var(--line2);background:var(--surface);padding:11px 13px;font-size:14px}
+input::placeholder,textarea::placeholder{color:var(--ink4)}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:3px solid var(--primary-soft)}
+.seg{background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 9px;gap:8px;margin-bottom:22px}
+.seg button{flex:0 0 auto;padding:8px 14px;border-radius:999px;color:var(--ink3);font-size:13px}
+.seg button.on{background:var(--primary-soft);color:var(--primary);box-shadow:none}
+.badge{border-radius:999px;padding:4px 10px;font-size:11.5px;letter-spacing:.015em}
+.kpi div,.kpi4 div{border-radius:15px;background:var(--surface);border-color:var(--line);padding:16px}
+.kpi b,.kpi4 b{font-family:"Bricolage Grotesque",sans-serif;font-size:27px;font-weight:500;letter-spacing:-.035em}
+.kpi span,.kpi4 span{font-size:12px;letter-spacing:.01em}
+.li{padding:14px 4px;min-height:58px;border-top-color:var(--line)}
+.li .t{font-size:14px;font-weight:600}
+.li .s{font-size:12.5px}
+button.li:hover{background:var(--surface2);border-radius:10px}
+.phead{margin-bottom:24px}
+.phead h1{margin:0}
+.phead .meta{font-size:12px;color:var(--ink3)}
+.todo-page .phead{margin-bottom:24px}
+.todo-page .phead p{max-width:62ch;font-size:14px;line-height:1.65}
+.todo-focus{padding:26px;margin:14px 0;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.todo-focus h2{font-size:clamp(23px,2.4vw,31px);line-height:1.2;font-weight:500;letter-spacing:-.03em;margin:9px 0 6px;max-width:28ch}
+.todo-eyebrow{font-size:10.5px;letter-spacing:.14em;font-weight:700;color:var(--primary)}
+.todo-page .card{margin-bottom:14px}
+.todo-item{padding:15px 3px;border-color:var(--line)}
+.todo-item input{accent-color:var(--primary)}
+.todo-add{gap:9px}
+.todo-add input{border-radius:999px;padding-left:16px}
+.art{padding:24px;border-left-width:3px}
+.art .tt{font-size:clamp(23px,2.5vw,32px);line-height:1.2;font-weight:500}
+.tl{padding:19px;min-height:126px;border-radius:18px}
+.tl .v{font-size:34px;font-weight:500}
+.tl.hero{background:#26233A;color:#F8F6F1}
+.spark span i{border-radius:999px 999px 3px 3px}
+.tbl{font-size:13px}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding-bottom:10px}
+.tbl td{padding:12px 10px 12px 0}
+.admin-tbl tbody tr:hover{background:var(--surface2)}
+/* Career workspace: filters and metrics remain compact on small screens. */
+@media(max-width:720px){
+  .main{padding-top:24px}
+  .card{padding:17px}
+  .todo-focus{padding:19px}
+  .todo-page .phead{align-items:flex-start}
+  .kpi{gap:7px}
+  .kpi div{padding:12px 10px}
+  .kpi b{font-size:22px}
+  .seg button{padding:8px 12px}
+  .todo-add .btn{padding:0 14px}
+}
+@media(max-width:520px){
+  .phead{align-items:flex-start;flex-direction:column;gap:6px}
+  .revi{align-items:flex-start;flex-wrap:wrap}
+  .revi .mid{flex-basis:calc(100% - 28px)}
+  .admin-tbl{min-width:760px}
+}
+/* Auth stays focused: one centered card, no forced marketing split-screen. */
+.authwrap{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,var(--primary-soft),transparent 48%),var(--bg)}
+.authcard{width:min(100%,440px);padding:34px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 60px rgba(35,31,25,.06)}
+.authcard .brand{font-size:17px}
+.authcard .logo{background:var(--ink);color:#F8F6F1}
+.authcard h1{font-size:34px;margin-bottom:8px}
+.authcard .btn{margin-top:8px}
+@media(max-width:520px){.authcard{padding:25px 20px}}
+/* Respect reduced-motion preferences while keeping interactions responsive. */
+@media(prefers-reduced-motion:no-preference){
+  .card,.tl,.slot,.art{transition:border-color .18s ease,transform .18s ease}
+  .tl:hover,.slot:hover{transform:translateY(-2px)}
+  .navb,.btn{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+}
