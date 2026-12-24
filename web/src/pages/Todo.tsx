@@ -27,7 +27,7 @@ export function TodoPage() {
   const [replace, setReplace] = useState(false);
   const day = dateKey();
   const article = todayArticle(progress, today());
-  const problems = useMemo(() => content.sessions.dsa.flatMap((s) => s.problems.map((p) => ({ ...p, sessionId: s.id, sessionTitle: s.title }))), []);
+  const problems = useMemo(() => content.sessions.dsa.flatMap((s) => 'problems' in s ? s.problems.map((p) => ({ ...p, sessionId: s.id, sessionTitle: s.title })) : []), []);
   const solved = new Set(Object.keys(progress.solved).filter((k) => progress.solved[k]).map((k) => k.replace(/^lc/, '')));
   const todays = state.occurrences.filter((o) => o.dueDate === day);
   const dsaOccurrence = todays.find((o) => o.definitionId === 'daily-dsa');
