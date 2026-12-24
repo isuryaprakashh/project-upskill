@@ -10,6 +10,7 @@ import { ArticlePage } from './pages/Article';
 import { LibraryPage } from './pages/Library';
 import { ProgressPage } from './pages/Progress';
 import { SessionPage } from './pages/Session';
+import { TodoPage } from './pages/Todo';
 import { TodayPage } from './pages/Today';
 import { TracksPage } from './pages/Tracks';
 
@@ -35,7 +36,8 @@ export function App() {
         <Route path="/login" element={session ? <Navigate to="/" replace /> : <AuthPage mode="login" />} />
         <Route path="/register" element={session ? <Navigate to="/" replace /> : <AuthPage mode="register" />} />
         <Route element={session ? <Shell /> : <Navigate to="/login" replace />}>
-          <Route path="/" element={<TodayPage />} />
+          <Route path="/" element={<TodoPage />} />
+          <Route path="/today-legacy" element={<TodayPage />} />
           <Route path="/tracks" element={<TracksPage />} />
           <Route path="/s/:id" element={<SessionPage />} />
           <Route path="/a/:id" element={<ArticlePage />} />
