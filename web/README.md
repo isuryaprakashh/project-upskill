@@ -1,18 +1,31 @@
-# Web app
+# Web app (Next.js App Router)
 
-React + TypeScript + Vite.
+Unified Next.js 15 frontend + API Route Handlers deployed on Vercel with MongoDB Atlas.
 
-```bash
-copy .env.example .env
-npm run dev      # http://localhost:5173
-npm run build    # type-check, then build into dist/
+## Local development
+
+For a quick local run with an in-memory store (PowerShell):
+
+```powershell
+$env:STORE="memory"
+$env:JWT_ACCESS_SECRET="local-dev-access-secret-123456"
+$env:JWT_REFRESH_SECRET="local-dev-refresh-secret-123456"
+npm run dev -w web
 ```
 
-## Layout
+For MongoDB Atlas, copy `.env.example` to `.env.local`, fill in your values, and run:
 
-- `src/lib/api.ts`: talks to the backend, renews tokens automatically
-- `src/lib/progress.ts`: saves progress on the device and syncs it
-- `src/lib/course.ts`: helpers for reading course content
-- `src/components/`: the shell, speaking sheet and small UI pieces
-- `src/pages/`: Today, Tracks, Session, Career, Library, sign-in
-- `src/styles.css`: the design system (see `DESIGN.md` in the repo root)
+```bash
+npm run dev -w web     # http://localhost:5173
+npm run build -w web   # production build & typecheck
+```
+
+## Structure
+
+- `app/` — App Router pages (`/`, `/login`, `/register`, `/tracks`, `/s/[id]`, `/a/[id]`, `/progress`, `/career`, `/library`, `/library/[page]`, `/today-legacy`, `/admin`) and `globals.css`
+- `app/api/` — Route Handlers (`/api/health`, `/api/auth/*`, `/api/me`, `/api/progress`, `/api/jobs*`, `/api/hackathons*`, `/api/admin/*`)
+- `components/` — `AuthGate`, `AuthForm`, `Shell`, `LibraryView`, `SpeakSheet`, `ui`
+- `lib/` — client API (`api.ts`) and offline-first sync hook (`progress.ts`)
+- `lib/server/` — serverless-cached MongoDB store (`mongo.ts`), in-memory store (`memory.ts`), auth (`auth.ts`), Zod schemas (`schemas.ts`), config & HTTP helpers
+- `public/` — icons and web app manifest
+- `../vercel.json` — Vercel service configuration (single `web` Next.js service)

@@ -18,18 +18,24 @@ export function createProgressSync(opts: { client: Client; store: KeyValueStore;
   let pushTimer: ReturnType<typeof setTimeout> | null = null;
   let persistTimer: ReturnType<typeof setTimeout> | null = null;
   let queue: Promise<void> = Promise.resolve();
+  let persistQueue: Promise<void> = Promise.resolve();
+  let pushDirty = false;
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((l) => l());
   const key = () => `upskill-progress:${userId}`;
 
-  function persistNow() {
+  function persistNow(): Promise<void> {
     if (persistTimer) { clearTimeout(persistTimer); persistTimer = null; }
-    if (userId) store.set(key(), JSON.stringify({ data, version })).catch(() => { /* ignore */ });
+    if (!userId) return persistQueue;
+    const payload = JSON.stringify({ data, version });
+    const targetKey = key();
+    persistQueue = persistQueue.then(() => store.set(targetKey, payload)).catch(() => { /* ignore */ });
+    return persistQueue;
   }
   /** Typing a note fires many updates; write to storage at most a few times a second. */
   function persistSoon() {
     if (persistTimer) clearTimeout(persistTimer);
-    persistTimer = setTimeout(persistNow, opts.persistDelayMs ?? 300);
+    persistTimer = setTimeout(() => { void persistNow(); }, opts.persistDelayMs ?? 300);
   }
   function setStatus(s: SyncStatus) {
     if (status !== s) { status = s; emit(); }
@@ -37,11 +43,12 @@ export function createProgressSync(opts: { client: Client; store: KeyValueStore;
 
   async function push(retry = true): Promise<void> {
     if (!userId) return;
+    pushDirty = false;
     setStatus('syncing');
     try {
       const r = await client.putProgress(version, data);
       version = r.version;
-      persistNow();
+      await persistNow();
       setStatus('saved');
     } catch (e) {
       if (e instanceof ApiError && e.status === 409 && retry) {
@@ -49,10 +56,11 @@ export function createProgressSync(opts: { client: Client; store: KeyValueStore;
         const latest = e.body as { version: number; data: ProgressData };
         data = mergeProgress(data, { ...emptyProgress(), ...latest.data });
         version = latest.version;
-        persistNow();
+        await persistNow();
         emit();
         return push(false);
       }
+      pushDirty = true;
       setStatus('offline');
     }
   }
@@ -68,7 +76,7 @@ export function createProgressSync(opts: { client: Client; store: KeyValueStore;
       const changed = JSON.stringify(merged) !== JSON.stringify(remote);
       data = merged;
       version = server.version;
-      persistNow();
+      await persistNow();
       emit();
       if (changed) await queuePush(); else setStatus('saved');
     } catch {
@@ -82,6 +90,7 @@ export function createProgressSync(opts: { client: Client; store: KeyValueStore;
       userId = client.getSession()?.user.id ?? null;
       data = emptyProgress();
       version = 0;
+      pushDirty = false;
       if (!userId) { emit(); return; }
       try {
         const saved = JSON.parse((await store.get(key())) ?? 'null') as { data: ProgressData; version: number } | null;
@@ -92,24 +101,28 @@ export function createProgressSync(opts: { client: Client; store: KeyValueStore;
     },
     update(fn: (p: ProgressData) => ProgressData) {
       data = fn(data);
+      pushDirty = true;
       persistSoon();
       emit();
       if (pushTimer) clearTimeout(pushTimer);
-      pushTimer = setTimeout(() => { void queuePush(); }, opts.pushDelayMs ?? 1200);
+      pushTimer = setTimeout(() => { pushTimer = null; void queuePush(); }, opts.pushDelayMs ?? 1200);
     },
     /** Clears all progress on every device. Jobs and hackathons are kept. */
     async reset() {
       data = { ...emptyProgress(), start: today(), epoch: (data.epoch ?? 0) + 1 };
-      persistNow();
+      pushDirty = true;
+      await persistNow();
       emit();
       if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
       await queuePush();
     },
     retry: pull,
-    /** Waits for any scheduled save to finish (used by tests and before signing out). */
+    /** Waits for any scheduled local write and remote save to finish. */
     async flush() {
+      if (persistTimer) await persistNow();
       if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; await queuePush(); }
-      await queue;
+      else if (pushDirty && userId) { await queuePush(); }
+      await Promise.all([persistQueue, queue]);
     },
     getData: () => data,
     getStatus: () => status,
