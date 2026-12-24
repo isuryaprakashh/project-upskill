@@ -7,6 +7,7 @@ import { ZodError } from 'zod';
 import { checkPassword, hashPassword, isAdmin, issueTokens, publicUser, requireAuth, verifyToken } from './auth.js';
 import type { Config } from './config.js';
 import { hackathonSchema, jobSchema, loginSchema, refreshSchema, registerSchema, saveProgressSchema } from './schemas.js';
+import { emptyProgress } from './store/types.js';
 import type { Store } from './store/types.js';
 
 /** Lets async route handlers throw; errors go to the error handler below. */
@@ -79,7 +80,9 @@ export function createApp(store: Store, cfg: Config, opts: { rateLimit?: boolean
 
   app.put('/progress', auth, wrap(async (req, res) => {
     const body = saveProgressSchema.parse(req.body);
-    const saved = await store.saveProgress(req.userId!, body.data, body.version);
+    const current = await store.getProgress(req.userId!);
+    const data = { ...body.data, tasks: body.data.tasks ?? current.data.tasks ?? emptyProgress().tasks };
+    const saved = await store.saveProgress(req.userId!, data, body.version);
     if (!saved) {
       // Another device saved first. Send the latest so the app can merge and retry.
       const cur = await store.getProgress(req.userId!);
