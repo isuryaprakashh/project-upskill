@@ -1,6 +1,5 @@
 /** Deterministic Project Upskill 3.0 task rules. Dates are calendar dates in the user's timezone (YYYY-MM-DD). */
 import type { TaskDefinition, TaskOccurrence, TaskState } from './types';
-export type { TaskDefinition, TaskOccurrence, TaskState } from './types';
 
 export const emptyTaskState = (): TaskState => ({ definitions: [], occurrences: [] });
 
