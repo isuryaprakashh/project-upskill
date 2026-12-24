@@ -28,7 +28,28 @@ Do the steps in order. About 30 minutes the first time.
 
 **Free plan note:** the server sleeps after 15 minutes with no visitors. The first request after that takes about a minute; the apps show "The server is waking up" while you wait. Render's paid plan removes the sleep.
 
-## 3. Web app on Cloudflare Pages
+## 3. Web app on Vercel (Next.js App Router — `migration/nextjs-app-router`)
+
+The `migration/nextjs-app-router` branch combines the web frontend and Express API into one Next.js app in `web/`.
+
+1. In Vercel: **Add New Project** > import `project-upskill`.
+2. Settings:
+   - **Root Directory:** `.` (repository root — configured via root `vercel.json`)
+   - Root `vercel.json` deploys `web` as a single **Next.js** service serving both the UI and `/api/*` Route Handlers.
+3. Environment variables:
+   - `MONGODB_URI`: your MongoDB Atlas connection string
+   - `MONGODB_DB`: `upskill`
+   - `JWT_ACCESS_SECRET`: long random string
+   - `JWT_REFRESH_SECRET`: different long random string
+   - `ADMIN_EMAILS`: comma-separated admin email(s)
+   - `CORS_ORIGINS`: `*` (or your web + mobile origins)
+4. Deploy. Open `https://<your-vercel-domain>/api/health` — it should return `{"ok":true}`.
+5. If your custom domain DNS is on Cloudflare, add a `CNAME` record in Cloudflare pointing to Vercel (with proxy/DNS set as Vercel instructs).
+6. For mobile, set `EXPO_PUBLIC_API_URL=https://<your-vercel-domain>/api` and test before retiring Render.
+
+---
+
+## 3 (legacy). Web app on Cloudflare Pages (Vite)
 
 1. Cloudflare dashboard > *Workers & Pages* > *Create* > *Pages* > connect to Git > `project-upskill`.
 2. Settings:
