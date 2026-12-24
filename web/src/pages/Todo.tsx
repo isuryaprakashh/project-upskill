@@ -67,7 +67,7 @@ export function TodoPage() {
     {tab==='today' && <>
       <section className="card todo-focus">
         <div className="todo-eyebrow">DAILY · SYSTEM DESIGN</div>
-        <h2>{article?.article.title ?? 'Continue your System Design learning'}</h2>
+        <h2>{article.article?.title ?? 'Continue your System Design learning'}</h2>
         <p className="muted">One article from Vidya Bodha, every day.</p>
         {article?.article && <div className="row"><a className="btn p" href={article.article.url} target="_blank" rel="noreferrer">Read on Vidya Bodha ↗</a><Link className="btn s" to={`/a/${article.article.id}`}>Notes & progress</Link></div>}
       </section>
