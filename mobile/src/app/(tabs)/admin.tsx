@@ -1,8 +1,8 @@
 import type { AdminStats, AdminUserRow } from '@upskill/shared';
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { Card, H1, H2, Muted, Screen, st } from '../../components/ui';
+import { Text, View } from 'react-native';
+import { Card, H1, H2, Muted, Screen } from '../../components/ui';
 import { adminStats, adminUsers, getSession } from '../../lib/api';
 import { C } from '../../theme';
 
