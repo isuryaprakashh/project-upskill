@@ -45,7 +45,7 @@ Do the steps in order. About 30 minutes the first time.
 
 Open your web address in **Safari** > Share > **Add to Home Screen**. It opens full screen with its own icon.
 
-### Option B: the native app, sideloaded (paused for now; free, refresh every 7 days)
+### Option B: native app, sideloaded (migration complete; device validation still required)
 
 1. In GitHub: *Settings* > *Secrets and variables* > *Actions* > *Variables* > add `API_URL` = your Render address.
 2. *Actions* tab > **iOS app for sideloading** > *Run workflow*. When it finishes, download `ProjectUpskill-ipa` from the run page and unzip it to get `ProjectUpskill.ipa`.
@@ -61,10 +61,18 @@ With a free Apple ID, sideloaded apps expire after 7 days. SideStore can refresh
 
 The Apple Developer Program lets Expo's cloud service (EAS) build a signed app you install from a link, valid for a year, plus TestFlight. Run `npx eas-cli@latest build --platform ios --profile preview` in `mobile/`.
 
-## Checklist
+## Release smoke-test checklist
 
-- [ ] Atlas password changed, network access open, connection string copied
-- [ ] Render `/health` returns ok
-- [ ] Web app loads on your domain and you can create an account
-- [ ] `CORS_ORIGINS` on Render includes your web address
-- [ ] Same account works on your iPhone
+Run these checks against the deployed URLs after the branch is deployed. A green GitHub Actions run checks code; it does not prove that Render, MongoDB Atlas, Cloudflare Pages, environment variables or CORS are configured correctly.
+
+- [ ] `GET https://<your-service>.onrender.com/health` returns HTTP 200 and `{"ok":true}`.
+- [ ] The web app loads over HTTPS and registration/login work.
+- [ ] Create a custom To-do task, complete it, then sign in to the same account in a private window or second browser. Confirm the task and completion state appear there.
+- [ ] Complete a task on the second browser and confirm it appears on the first after sync.
+- [ ] Refresh both browsers and confirm tasks, backlog and history remain intact.
+- [ ] Test a temporary offline edit, reconnect, and confirm the offline change syncs without duplicating occurrences.
+- [ ] Confirm browser devtools show no CORS, 4xx/5xx or uncaught runtime errors.
+- [ ] On a physical phone, test responsive web navigation and task interactions. Test the Expo app separately before describing native mobile as release-ready.
+- [ ] Confirm `CORS_ORIGINS` on Render includes the exact production web origin.
+
+Do not treat this checklist as completed until each item has been exercised against the live deployment.
