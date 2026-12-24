@@ -48,7 +48,7 @@ export const progressDataSchema = z.object({
       completedAt: z.string().max(40).optional(), contentRef: z.string().max(160).optional(),
       selectedBy: z.enum(['system', 'user']).optional(),
     })).max(10000).default([]),
-  }).default({ definitions: [], occurrences: [] }),
+  }).optional(),
 });
 
 export const saveProgressSchema = z.object({
