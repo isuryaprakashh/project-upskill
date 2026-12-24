@@ -404,3 +404,21 @@ input,select,textarea { border-color:var(--line2); }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+/* ---------- Project Upskill 3.0 task workspace ---------- */
+.todo-page{max-width:1040px;margin:0 auto}
+.todo-page .phead{align-items:flex-end}
+.todo-page .phead p{margin:7px 0 0}
+.todo-focus{padding:22px;margin:12px 0}
+.todo-focus h2{font-family:'Season Mix',Georgia,serif;font-size:clamp(22px,2.5vw,30px);font-weight:500;letter-spacing:-.025em;margin:5px 0}
+.todo-eyebrow{font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--primary)}
+.todo-item{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--line);font-size:14px}
+.todo-item:first-of-type{border-top:0}
+.todo-item input{width:18px;height:18px;accent-color:var(--primary);flex:0 0 auto}
+.todo-item span{min-width:0}
+.todo-item small{display:block;color:var(--ink3);font-size:12px;margin-top:2px}
+.todo-add{margin-top:12px}
+.todo-add input{flex:1;min-width:0}
+.todo-page .seg{overflow-x:auto}
+.todo-page .card{margin-bottom:12px}
+@media(max-width:600px){.todo-focus{padding:17px}.todo-focus .row{flex-wrap:wrap}.todo-add{align-items:stretch}.todo-add .btn{white-space:nowrap}}
