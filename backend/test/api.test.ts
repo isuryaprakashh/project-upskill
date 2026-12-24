@@ -106,6 +106,8 @@ describe('progress', () => {
     expect(put.status).toBe(200);
     const got = (await request(app).get('/progress').set(bearer(s.accessToken))).body.data;
     expect(got.tasks).toEqual(data.tasks);
+    const invalidDate = { ...emptyProgress(), tasks: { ...data.tasks, occurrences: [{ ...data.tasks.occurrences[0], dueDate: '24-12-2026' }] } };
+    expect((await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 1, data: invalidDate })).status).toBe(400);
   });
 
   it('defaults task state when an older client omits the new field', async () => {
