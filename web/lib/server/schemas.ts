@@ -19,7 +19,7 @@ export const refreshSchema = z.object({ refreshToken: z.string().min(10).max(200
 export const progressDataSchema = z.object({
   done: flags.default({}),
   solved: flags.default({}),
-  notes: z.record(z.string().max(120), z.string().max(6000)).default({}),
+  notes: z.record(z.string().max(120), z.string()).default({}),
   read: z.record(z.string().max(400), z.boolean()).default({}),
   tchk: flags.default({}),
   pos: z.record(z.string().max(120), z.object({ t: z.string().max(20), s: z.number().int().min(0).max(20) })).default({}),

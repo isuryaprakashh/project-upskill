@@ -60,7 +60,7 @@ export default function ArticlePage() {
           <h2 className="ch"><label htmlFor="anote">2 · Your notes</label></h2>
           <p className="muted" style={{ margin: '0 0 8px' }}>Write it in your own words: the problem, the key design choice, one trade-off. A few lines is enough. These come back with your revisions.</p>
           <textarea id="anote" style={{ minHeight: 140 }} placeholder={'Problem: …\nKey idea: …\nTrade-off: …'} value={note}
-            onChange={(e) => updateProgress((cur) => ({ ...cur, notes: { ...cur.notes, [key]: e.target.value.slice(0, 6000) } }))} />
+            onChange={(e) => updateProgress((cur) => ({ ...cur, notes: { ...cur.notes, [key]: e.target.value } }))} />
           <div className="row" style={{ justifyContent: 'space-between', marginTop: 6 }}>
             <span className="muted">{note.length ? `${note.length} characters · saved` : 'Saved automatically'}</span>
             <button className="btn g" onClick={() => setSpeak(true)}><Icon d={ICONS.mic} />Explain it out loud</button>

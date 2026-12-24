@@ -6,7 +6,6 @@ import { updateProgress, useProgress, useSyncStatus } from '@/lib/progress';
 
 const PREFIX = 'np:';
 const DEFAULT_KEY = 'np:scratch';
-const MAX_LEN = 6000;
 
 interface NoteEntry {
   key: string;
@@ -29,7 +28,7 @@ function parseNote(key: string, raw: string): NoteEntry {
 function serializeNote(title: string, body: string): string {
   const safeTitle = title.replace(/\r?\n/g, ' ').trim();
   const full = safeTitle ? `# ${safeTitle}\n${body}` : body;
-  return full.slice(0, MAX_LEN);
+  return full;
 }
 
 export default function NotepadPage() {
@@ -154,7 +153,7 @@ export default function NotepadPage() {
             onChange={(e) => save(active.title, e.target.value)}
           />
           <div className="row np-foot">
-            <span className="muted">{words} word{words === 1 ? '' : 's'} · {chars}/{MAX_LEN} chars</span>
+            <span className="muted">{words} word{words === 1 ? '' : 's'} · {chars} char{chars === 1 ? '' : 's'}</span>
             <div className="row" style={{ gap: 8 }}>
               <button className="btn s" style={{ minHeight: 34 }} onClick={() => void copy(active.body || active.title)}>Copy</button>
               <button className="btn s" style={{ minHeight: 34, color: 'var(--bad)' }} onClick={deleteNote}>
