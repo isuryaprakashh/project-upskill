@@ -1,8 +1,8 @@
 /* ---------- tokens ---------- */
 :root{
- --bg:#F7F8FA;--surface:#FFFFFF;--surface2:#F2F4F7;--line:#E4E7EC;--line2:#D0D5DD;
- --ink:#101828;--ink2:#475467;--ink3:#667085;--ink4:#98A2B3;
- --primary:#3457C4;--primary-ink:#FFFFFF;--primary-soft:#EEF2FC;
+ --bg:#FCFCFC;--surface:#FFFFFF;--surface2:#F7F7F7;--line:#E6E6E6;--line2:#D6D6D6;
+ --ink:#1F1F1F;--ink2:#3D3D3D;--ink3:#737373;--ink4:#A3A3A3;
+ --primary:#556ADC;--primary-ink:#FFFFFF;--primary-soft:#EEF0FC;
  --ok:#0F6E56;--ok-soft:#E1F5EE;--bad:#B42318;--bad-soft:#FEF3F2;--warn:#854F0B;--warn-soft:#FAEEDA;
  --dsa:#378ADD;--dsa-ink:#185FA5;--dsa-soft:#E6F1FB;
  --sd:#1D9E75;--sd-ink:#0F6E56;--sd-soft:#E1F5EE;
@@ -12,7 +12,7 @@
  --review:#888780;--review-ink:#5F5E5A;--review-soft:#F1EFE8;
  --read:#888780;--read-ink:#5F5E5A;--read-soft:#F1EFE8;
  --pencil:#4E4B66;--pblue:#2F6FD6;--pred:#D93A32;--pgreen:#2F8A46;--porange:#E06A10;--pamber:#0F6E56;--hl:#CFE0FF;
- --r:14px;--rs:10px;--shadow:0 1px 2px rgba(16,24,40,.05);
+ --r:16px;--rs:12px;--shadow:0 1px 2px rgba(31,31,31,.035);
  color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -386,3 +386,39 @@ a.li{text-decoration:none;color:inherit}
 .wsum .line{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--ink2);margin-top:4px}
 .wsum .line b{color:var(--ink)}
 .li .mid .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+/* ---------- Project Upskill 3.0 / Sarvam-inspired visual refinement ---------- */
+:root { font-family: "Matter", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body { background:var(--bg); color:var(--ink); }
+h1, .tt { font-family:"Season Mix", Georgia, "Times New Roman", serif; font-weight:500; letter-spacing:-.035em; }
+h1 { font-size:clamp(30px,3.2vw,42px); line-height:1.12; }
+h2, h3, .ch, .sec-h h2 { letter-spacing:-.018em; }
+.card, .tl, .art, .slot { border-radius:var(--r); }
+.card { border-color:var(--line); box-shadow:none; }
+.btn { transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease; }
+.btn:active { transform:translateY(1px); }
+.navb { transition:background-color .16s ease,color .16s ease; }
+input,select,textarea { border-color:var(--line2); }
+::selection { background:#DDE3FF; color:#1F1F1F; }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+
+/* ---------- Project Upskill 3.0 task workspace ---------- */
+.todo-page{max-width:1040px;margin:0 auto}
+.todo-page .phead{align-items:flex-end}
+.todo-page .phead p{margin:7px 0 0}
+.todo-focus{padding:22px;margin:12px 0}
+.todo-focus h2{font-family:'Season Mix',Georgia,serif;font-size:clamp(22px,2.5vw,30px);font-weight:500;letter-spacing:-.025em;margin:5px 0}
+.todo-eyebrow{font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--primary)}
+.todo-item{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--line);font-size:14px}
+.todo-item:first-of-type{border-top:0}
+.todo-item input{width:18px;height:18px;accent-color:var(--primary);flex:0 0 auto}
+.todo-item span{min-width:0}
+.todo-item small{display:block;color:var(--ink3);font-size:12px;margin-top:2px}
+.todo-add{margin-top:12px}
+.todo-add input{flex:1;min-width:0}
+.todo-page .seg{overflow-x:auto}
+.todo-page .card{margin-bottom:12px}
+@media(max-width:600px){.todo-focus{padding:17px}.todo-focus .row{flex-wrap:wrap}.todo-add{align-items:stretch}.todo-add .btn{white-space:nowrap}}

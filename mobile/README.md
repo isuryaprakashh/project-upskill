@@ -1,8 +1,8 @@
 # Mobile app
 
-> **Paused for now.** The web app, saved to your phone's Home Screen, is the main way to use Project Upskill on a phone. This app is complete and kept here for later.
+> **Status:** The screens have been migrated to the current shared v3 APIs and the TypeScript check runs in CI. The native app has not yet had a full simulator or physical-device release test. The responsive web app remains the recommended phone experience until that validation is complete.
 
-React Native + Expo (SDK 58) + TypeScript. Same backend, same course content and same sign-in as the web app.
+React Native + Expo (SDK 58) + TypeScript. Same backend, course content and sign-in as the web app. The shared account model also stores To-do state; native task-management UI parity still needs device-level implementation and validation.
 
 ## Run it on your phone
 

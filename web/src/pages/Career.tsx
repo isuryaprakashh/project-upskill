@@ -36,11 +36,12 @@ export function CareerPage() {
 function Jobs() {
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [filter, setFilter] = useState<'All' | JobStatus>('All');
+  const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<{ id?: string; v: JobInput } | null>(null);
   const load = useCallback(() => { listJobs().then(setJobs).catch((e) => { setJobs([]); fail(e); }); }, []);
   useEffect(load, [load]);
   const t = nowDay();
-  const list = (jobs ?? []).filter((j) => filter === 'All' || j.status === filter);
+  const list = (jobs ?? []).filter((j) => (filter === 'All' || j.status === filter) && (!query.trim() || [j.company,j.role,j.loc,j.referral].some(v => v.toLowerCase().includes(query.trim().toLowerCase()))));
   const week = (jobs ?? []).filter((j) => { const a = dayNum(j.applied); return a !== null && t - a < 7; }).length;
   const due = (j: Job) => { const f = dayNum(j.follow); return f !== null && f <= t && (j.status === 'Applied' || j.status === 'OA'); };
 
@@ -59,6 +60,7 @@ function Jobs() {
         <div><b>{(jobs ?? []).filter(due).length}</b><span>follow-ups due</span></div>
       </div>
       <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap' }}>
+        <input type="search" aria-label="Search jobs" placeholder="Search company, role, location…" value={query} onChange={e => setQuery(e.target.value)} style={{ minWidth: 190, flex: '1 1 220px' }} />
         <div className="seg" style={{ margin: 0, flex: 1, minWidth: 0 }}>{(['All', ...JOB_STATUS] as const).map((x) => <button key={x} className={filter === x ? 'on' : ''} onClick={() => setFilter(x)}>{x}</button>)}</div>
         <button className="btn p" onClick={() => setEditing({ v: newJob() })}>+ Add job</button>
       </div>

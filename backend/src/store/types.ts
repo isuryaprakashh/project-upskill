@@ -28,6 +28,7 @@ export interface ProgressData {
   rev?: Record<string, { n: number; due: number }>;
   /** How many revisions were done on each day. */
   revDays?: Record<string, number>;
+  tasks: { definitions: { id: string; title: string; kind: 'system_design' | 'dsa' | 'custom'; recurrence: 'daily' | 'weekly' | 'once'; weekdays?: number[]; active: boolean; dueDate?: string }[]; occurrences: { id: string; definitionId: string; dueDate: string; status: 'pending' | 'completed' | 'missed'; completedAt?: string; contentRef?: string; selectedBy?: 'system' | 'user' }[] };
 }
 
 export interface Progress {
@@ -69,7 +70,7 @@ export type NewJob = Omit<Job, 'id' | 'userId' | 'updatedAt'>;
 export type NewHackathon = Omit<Hackathon, 'id' | 'userId' | 'updatedAt'>;
 
 export function emptyProgress(): ProgressData {
-  return { done: {}, solved: {}, notes: {}, read: {}, tchk: {}, pos: {}, speak: {}, days: {}, xp: 0, streak: 0, last: null, start: null, epoch: 0, log: {}, rev: {}, revDays: {} };
+  return { done: {}, solved: {}, notes: {}, read: {}, tchk: {}, pos: {}, speak: {}, days: {}, xp: 0, streak: 0, last: null, start: null, epoch: 0, log: {}, rev: {}, revDays: {}, tasks: { definitions: [], occurrences: [] } };
 }
 
 /** One row in the admin user list. Never includes the password hash. */

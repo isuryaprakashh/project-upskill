@@ -1,15 +1,17 @@
 import { Platform } from 'react-native';
 /** Design tokens, matching DESIGN.md and the web app. */
 export const C = {
-  bg: '#F7F8FA', surface: '#FFFFFF', surface2: '#F2F4F7', line: '#E4E7EC', line2: '#D0D5DD',
-  ink: '#101828', ink2: '#475467', ink3: '#5B6472', ink4: '#7B8494',
-  primary: '#3457C4', primaryInk: '#FFFFFF', primarySoft: '#EEF2FC',
+  bg: '#FCFCFC', surface: '#FFFFFF', surface2: '#F7F7F7', line: '#E6E6E6', line2: '#D6D6D6',
+  ink: '#1F1F1F', ink2: '#3D3D3D', ink3: '#737373', ink4: '#A3A3A3',
+  primary: '#556ADC', primaryInk: '#FFFFFF', primarySoft: '#EEF0FC',
   ok: '#0F6E56', okSoft: '#E1F5EE', bad: '#B42318', badSoft: '#FEF3F2', warn: '#854F0B', warnSoft: '#FAEEDA',
   hl: '#CFE0FF',
 };
 
 export const TRACK_COLOR: Record<string, { c: string; ink: string; soft: string }> = {
   dsa: { c: '#378ADD', ink: '#185FA5', soft: '#E6F1FB' },
+  java: { c: '#D85A30', ink: '#993C1D', soft: '#FAECE7' },
+  ai: { c: '#7F77DD', ink: '#534AB7', soft: '#EEEDFE' },
   sd: { c: '#1D9E75', ink: '#0F6E56', soft: '#E1F5EE' },
   build: { c: '#7F77DD', ink: '#534AB7', soft: '#EEEDFE' },
   speak: { c: '#EF9F27', ink: '#854F0B', soft: '#FAEEDA' },

@@ -33,6 +33,22 @@ export const progressDataSchema = z.object({
   log: z.record(z.string().max(120), z.number().int()).default({}),
   rev: z.record(z.string().max(120), z.object({ n: z.number().int().min(0).max(50), due: z.number().int() })).default({}),
   revDays: z.record(z.string().max(20), z.number().int().min(0).max(1000)).default({}),
+  tasks: z.object({
+    definitions: z.array(z.object({
+      id: z.string().min(1).max(160), title: z.string().trim().min(1).max(240),
+      kind: z.enum(['system_design', 'dsa', 'custom']),
+      recurrence: z.enum(['daily', 'weekly', 'once']),
+      weekdays: z.array(z.number().int().min(0).max(6)).max(7).optional(),
+      active: z.boolean(), dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    })).max(500).default([]),
+    occurrences: z.array(z.object({
+      id: z.string().min(1).max(220), definitionId: z.string().min(1).max(160),
+      dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      status: z.enum(['pending', 'completed', 'missed']),
+      completedAt: z.string().max(40).optional(), contentRef: z.string().max(160).optional(),
+      selectedBy: z.enum(['system', 'user']).optional(),
+    })).max(10000).default([]),
+  }).optional(),
 });
 
 export const saveProgressSchema = z.object({

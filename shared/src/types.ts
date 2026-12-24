@@ -63,6 +63,12 @@ export interface Content {
 }
 
 /** Everything tracked for one learner. The backend stores exactly this shape. */
+export type TaskKind = 'system_design' | 'dsa' | 'custom';
+export type TaskStatus = 'pending' | 'completed' | 'missed';
+export interface TaskDefinition { id: string; title: string; kind: TaskKind; recurrence: 'daily' | 'weekly' | 'once'; weekdays?: number[]; active: boolean; dueDate?: string }
+export interface TaskOccurrence { id: string; definitionId: string; dueDate: string; status: TaskStatus; completedAt?: string; contentRef?: string; selectedBy?: 'system' | 'user' }
+export interface TaskState { definitions: TaskDefinition[]; occurrences: TaskOccurrence[] }
+
 export interface ProgressData {
   done: Record<string, boolean>;
   solved: Record<string, boolean>;
@@ -81,6 +87,8 @@ export interface ProgressData {
   rev?: Record<string, { n: number; due: number }>;
   /** Revisions done per day. */
   revDays?: Record<string, number>;
+  /** To-do definitions and dated occurrences, synced with account progress. */
+  tasks: TaskState;
 }
 
 export type JobStatus = 'Saved' | 'Applied' | 'OA' | 'Interview' | 'Offer' | 'Rejected';
