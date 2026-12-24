@@ -1,27 +1,19 @@
 import { content, todayArticle, today, complete } from '@upskill/shared';
-import type { TaskDefinition, TaskOccurrence } from '@upskill/shared';
+import type { TaskDefinition, TaskState } from '@upskill/shared';
+import { emptyTaskState, ensureDailyOccurrences, getBacklog } from '@upskill/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProgress, updateProgress } from '../lib/progress';
 import { toast } from '../components/ui';
 
-const KEY = 'upskill-v3-tasks';
 const dateKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const defaults: TaskDefinition[] = [
   { id: 'daily-sd', title: 'Read one System Design article on Vidya Bodha', kind: 'system_design', recurrence: 'daily', active: true },
   { id: 'daily-dsa', title: 'Solve one DSA problem', kind: 'dsa', recurrence: 'daily', active: true },
 ];
-function readState(): { definitions: TaskDefinition[]; occurrences: TaskOccurrence[] } {
-  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch { /* use defaults */ }
-  return { definitions: defaults, occurrences: [] };
-}
-function writeState(v: { definitions: TaskDefinition[]; occurrences: TaskOccurrence[] }) {
-  try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { toast('Could not save tasks on this device'); }
-}
-
 export function TodoPage() {
   const progress = useProgress();
-  const [state, setState] = useState(readState);
+  const state: TaskState = progress.tasks ?? emptyTaskState();
   const [tab, setTab] = useState<'today'|'backlog'|'history'>('today');
   const [draft, setDraft] = useState('');
   const [replace, setReplace] = useState(false);
@@ -32,15 +24,14 @@ export function TodoPage() {
   const todays = state.occurrences.filter((o) => o.dueDate === day);
   const dsaOccurrence = todays.find((o) => o.definitionId === 'daily-dsa');
   const selected = problems.find((p) => p.slug === dsaOccurrence?.contentRef && !solved.has(String(p.num))) ?? problems.find((p) => !solved.has(String(p.num)));
-  const backlog = state.occurrences.filter((o) => o.status !== 'completed' && o.dueDate < day).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+  const backlog = getBacklog(state.occurrences).filter((o) => o.dueDate < day);
   const history = state.occurrences.filter((o) => o.status === 'completed').sort((a,b) => b.dueDate.localeCompare(a.dueDate)).slice(0,50);
 
-  const persist = (next: typeof state) => { setState(next); writeState(next); };
+  const persist = (next: TaskState) => updateProgress((p) => ({ ...p, tasks: next }));
   const ensureToday = () => {
-    const additions = state.definitions.filter(d => d.active && (d.recurrence === 'daily' || (d.recurrence === 'once' && d.dueDate === day)))
-      .filter(d => !state.occurrences.some(o => o.id === `${d.id}:${day}`))
-      .map(d => ({ id: `${d.id}:${day}`, definitionId: d.id, dueDate: day, status: 'pending' as const, ...(d.kind === 'dsa' ? { selectedBy: 'system' as const } : {}) }));
-    if (additions.length) persist({ ...state, occurrences: [...state.occurrences, ...additions] });
+    const definitions = state.definitions.length ? state.definitions : defaults;
+    const occurrences = ensureDailyOccurrences(day, definitions, state.occurrences);
+    if (definitions !== state.definitions || occurrences !== state.occurrences) persist({ definitions, occurrences });
   };
   const toggle = (id: string) => persist({ ...state, occurrences: state.occurrences.map(o => o.id === id ? { ...o, status: o.status === 'completed' ? 'pending' : 'completed', completedAt: o.status === 'completed' ? undefined : new Date().toISOString() } : o) });
   const addTask = () => {
@@ -58,7 +49,7 @@ export function TodoPage() {
     setReplace(false);
   };
 
-  // Generate today's fixed occurrences idempotently on mount/state change.
+  // Seed daily habits and generate today's occurrences idempotently.
   useEffect(() => { ensureToday(); }, [day, state.definitions, state.occurrences]);
   useEffect(() => {
     const sdDone = Object.entries(progress.log ?? {}).some(([key, completedDay]) => key.startsWith('vb:') && completedDay === today());
@@ -71,7 +62,7 @@ export function TodoPage() {
   }, [progress.log, state.occurrences]);
 
   return <div className="todo-page">
-    <div className="phead"><div><h1>To-do</h1><p className="muted">A small, consistent plan. Missed habits stay attached to their original date.</p></div><span className="meta">{new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</span></div>
+    <div className="phead"><div><h1>To-do</h1><p className="muted">A small, consistent plan. Missed habits stay attached to their original date and sync with your account.</p></div><span className="meta">{new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</span></div>
     <div className="seg" role="tablist">{(['today','backlog','history'] as const).map(x=><button key={x} role="tab" aria-selected={tab===x} className={tab===x?'on':''} onClick={()=>setTab(x)}>{x==='today'?'Today':x==='backlog'? `Backlog ${backlog.length || ''}`:'History'}</button>)}</div>
     {tab==='today' && <>
       <section className="card todo-focus">
