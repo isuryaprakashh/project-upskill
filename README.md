@@ -48,7 +48,7 @@ npm start
 | Command (from the repo root) | What it does |
 |---|---|
 | `npm test` | Runs shared and backend automated tests |
-| `npm run check` | Builds shared/backend/web, runs shared/backend tests, and typechecks mobile |
+| `npm run check` | Builds shared/backend/web and runs shared/backend tests; CI also typechecks mobile in its own job |
 | `npm run build` | Type-checks and builds everything |
 | `npm run dev:backend` / `npm run dev:web` / `npm run dev:mobile` | Starts one part |
 
