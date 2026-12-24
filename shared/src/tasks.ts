@@ -14,15 +14,13 @@ export function mergeTaskState(a: TaskState | undefined, b: TaskState | undefine
   for (const item of right.occurrences) occurrences.set(item.id, item);
   for (const item of left.occurrences) {
     const other = occurrences.get(item.id);
-    if (!other || item.status === 'completed' || other.status !== 'completed') {
-      occurrences.set(item.id, {
-        ...other, ...item,
-        status: item.status === 'completed' || other?.status === 'completed' ? 'completed' : item.status,
-        completedAt: item.completedAt ?? other?.completedAt,
-        contentRef: item.selectedBy === 'user' ? item.contentRef : other?.selectedBy === 'user' ? other.contentRef : item.contentRef ?? other?.contentRef,
-        selectedBy: item.selectedBy === 'user' || other?.selectedBy === 'user' ? 'user' : item.selectedBy ?? other?.selectedBy,
-      });
-    }
+    occurrences.set(item.id, {
+      ...other, ...item,
+      status: item.status === 'completed' || other?.status === 'completed' ? 'completed' : item.status,
+      completedAt: item.completedAt ?? other?.completedAt,
+      contentRef: item.selectedBy === 'user' ? item.contentRef : other?.selectedBy === 'user' ? other.contentRef : item.contentRef ?? other?.contentRef,
+      selectedBy: item.selectedBy === 'user' || other?.selectedBy === 'user' ? 'user' : item.selectedBy ?? other?.selectedBy,
+    });
   }
   return { definitions: [...definitions.values()], occurrences: [...occurrences.values()] };
 }
