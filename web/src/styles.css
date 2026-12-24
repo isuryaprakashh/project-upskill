@@ -559,3 +559,7 @@ button.li:hover{background:var(--surface2);border-radius:10px}
   .tl:hover,.slot:hover{transform:translateY(-2px)}
   .navb,.btn{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
 }
+
+/* Workspace navigation grouping */
+.side-label{font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--ink4);padding:0 12px 9px}
+.side-nav{display:flex;flex-direction:column;gap:3px}
