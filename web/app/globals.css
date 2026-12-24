@@ -746,17 +746,8 @@ html { scrollbar-width:thin; scrollbar-color:var(--line2) transparent; }
 a.li:hover, button.li:hover {
   background:var(--surface2);
 }
-.seg {
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:4px;
-}
-.seg button {
-  border-radius:9px;
-  padding:8px 14px;
-}
 .seg button.on {
-  box-shadow:0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px var(--line);
+  box-shadow:none;
 }
 .chips button {
   transition:
@@ -879,9 +870,17 @@ h2{font-size:20px;font-weight:600;letter-spacing:-.025em}
 input,select,textarea{border-radius:12px;border-color:var(--line2);background:var(--surface);padding:11px 13px;font-size:14px}
 input::placeholder,textarea::placeholder{color:var(--ink4)}
 input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:3px solid var(--primary-soft)}
-.seg{background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 9px;gap:8px;margin-bottom:22px}
-.seg button{flex:0 0 auto;padding:8px 14px;border-radius:999px;color:var(--ink3);font-size:13px}
-.seg button.on{background:var(--primary-soft);color:var(--primary);box-shadow:none}
+.seg{border:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0;padding:0 0 10px;gap:6px;margin:0 0 18px}
+.seg button{flex:0 0 auto;padding:8px 14px;border-radius:999px;color:var(--ink3);font-size:13px;font-weight:500;border:0;background:transparent}
+.seg button:hover:not(.on){color:var(--ink);background:var(--surface2)}
+.seg button.on{background:var(--primary-soft);color:var(--primary);box-shadow:none;font-weight:600}
+.career-toolbar{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+.career-toolbar input{flex:1;min-width:0}
+.career-filters{margin-bottom:14px}
+.sheet{padding:16px}
+.panel{max-height:calc(100dvh - 32px);padding:20px 20px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 24px 64px rgba(0,0,0,.28)}
+.panel .field{margin:0 0 10px}
+.sheet-actions{position:sticky;bottom:0;background:var(--surface);padding-top:12px;margin-top:6px;border-top:1px solid var(--line)}
 .badge{border-radius:999px;padding:4px 10px;font-size:11.5px;letter-spacing:.015em}
 .kpi div,.kpi4 div{border-radius:15px;background:var(--surface);border-color:var(--line);padding:16px}
 .kpi b,.kpi4 b{font-family:"Bricolage Grotesque",sans-serif;font-size:27px;font-weight:500;letter-spacing:-.035em}

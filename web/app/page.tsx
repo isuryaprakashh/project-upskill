@@ -70,7 +70,19 @@ export default function TodoPage() {
     setReplace(false);
   };
 
-  useEffect(() => { ensureToday(); }, [day, state.definitions, state.occurrences]);
+  const hasSeededRef = useMemo(() => ({ done: false }), []);
+  useEffect(() => {
+    // Only seed once per mount and only when today's occurrences are actually missing
+    if (hasSeededRef.done) return;
+    const definitions = state.definitions.length ? state.definitions : defaults;
+    const occurrences = ensureDailyOccurrences(day, definitions, state.occurrences);
+    if (occurrences.length !== state.occurrences.length || definitions.length !== state.definitions.length) {
+      hasSeededRef.done = true;
+      persist({ definitions, occurrences });
+    } else {
+      hasSeededRef.done = true;
+    }
+  }, [day, state.definitions, state.occurrences, hasSeededRef]);
   useEffect(() => {
     const sdDone = Object.entries(progress.log ?? {}).some(([key, completedDay]) => key.startsWith('vb:') && completedDay === today());
     const dsaDone = Object.entries(progress.log ?? {}).some(([key, completedDay]) => key.startsWith('lc') && completedDay === today());

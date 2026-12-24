@@ -4,6 +4,7 @@ import type { AdminStats, AdminUserRow } from '@upskill/shared';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { adminStats, adminUsers, ApiError, getSession } from '@/lib/api';
+import { fetchCached, readCache } from '@/lib/cache';
 
 const ago = (iso: string | null) => {
   if (!iso) return 'Never';
@@ -21,16 +22,19 @@ type Sort = 'createdAt' | 'progressUpdatedAt' | 'done' | 'xp';
 export default function AdminPage() {
   const router = useRouter();
   const me = getSession()?.user;
-  const [stats, setStats] = useState<AdminStats | null>(null);
-  const [users, setUsers] = useState<AdminUserRow[] | null>(null);
+  const [stats, setStats] = useState<AdminStats | null>(() => readCache<AdminStats>('admin-stats'));
+  const [users, setUsers] = useState<AdminUserRow[] | null>(() => readCache<AdminUserRow[]>('admin-users'));
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<Sort>('createdAt');
 
   useEffect(() => {
     if (!me?.isAdmin) { router.replace('/'); return; }
-    Promise.all([adminStats(), adminUsers()])
-      .then(([s, u]) => { setStats(s); setUsers(u); })
+    fetchCached('admin-stats', adminStats)
+      .then(setStats)
+      .catch((e) => setError(e instanceof ApiError ? e.message : 'Couldn’t load the dashboard'));
+    fetchCached('admin-users', adminUsers)
+      .then(setUsers)
       .catch((e) => setError(e instanceof ApiError ? e.message : 'Couldn’t load the dashboard'));
   }, [me?.isAdmin, router]);
 
@@ -85,7 +89,15 @@ export default function AdminPage() {
             </select>
           </div>
         </div>
-        {users === null ? <div className="empty">{error ? '' : 'Loading…'}</div> : rows.length === 0 ? <div className="empty">No learners match.</div> : (
+        {users === null ? (
+          error ? null : (
+            <div className="stack" role="status" aria-label="Loading learners">
+              {[0, 1, 2].map((i) => <div key={i} className="skel" style={{ height: 44, width: '100%' }} />)}
+            </div>
+          )
+        ) : rows.length === 0 ? (
+          <div className="empty">No learners match.</div>
+        ) : (
           <div style={{ overflowX: 'auto' }}>
             <table className="tbl admin-tbl">
               <thead><tr><th>Learner</th><th>Joined</th><th>Last active</th><th className="num">Sessions</th><th className="num">Solved</th><th className="num">XP</th><th className="num">Streak</th><th className="num">Jobs</th></tr></thead>
