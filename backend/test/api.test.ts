@@ -93,6 +93,29 @@ describe('progress', () => {
     expect((await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 1, data: b })).status).toBe(200);
   });
 
+  it('stores To-do definitions and dated occurrences with the account progress', async () => {
+    const s = await signUp();
+    const data = {
+      ...emptyProgress(),
+      tasks: {
+        definitions: [{ id: 'daily-dsa', title: 'Solve one DSA problem', kind: 'dsa', recurrence: 'daily', active: true }],
+        occurrences: [{ id: 'daily-dsa:2026-12-24', definitionId: 'daily-dsa', dueDate: '2026-12-24', status: 'completed', completedAt: '2026-12-24T09:00:00Z', contentRef: 'two-sum', selectedBy: 'user' }],
+      },
+    };
+    const put = await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 0, data });
+    expect(put.status).toBe(200);
+    const got = (await request(app).get('/progress').set(bearer(s.accessToken))).body.data;
+    expect(got.tasks).toEqual(data.tasks);
+  });
+
+  it('defaults task state when an older client omits the new field', async () => {
+    const s = await signUp();
+    const { tasks: _tasks, ...old } = emptyProgress();
+    const put = await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 0, data: old });
+    expect(put.status).toBe(200);
+    expect((await request(app).get('/progress').set(bearer(s.accessToken))).body.data.tasks).toEqual({ definitions: [], occurrences: [] });
+  });
+
   it('stores the reset counter', async () => {
     const s = await signUp();
     await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 0, data: { ...emptyProgress(), epoch: 2 } });
@@ -107,7 +130,7 @@ describe('progress', () => {
   });
   it('still accepts progress saved before 2.0, without the new fields', async () => {
     const s = await signUp();
-    const { log: _l, rev: _r, revDays: _d, ...old } = emptyProgress();
+    const { log: _l, rev: _r, revDays: _d, tasks: _t, ...old } = emptyProgress();
     expect((await request(app).put('/progress').set(bearer(s.accessToken)).send({ version: 0, data: old })).status).toBe(200);
   });
 
