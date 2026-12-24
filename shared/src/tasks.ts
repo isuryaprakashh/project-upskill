@@ -51,7 +51,7 @@ export function ensureDailyOccurrences(
       status: 'pending',
       ...(d.kind === 'dsa' ? { selectedBy: 'system' as const } : {}),
     }));
-  return [...existing, ...additions];
+  return additions.length ? [...existing, ...additions] : existing;
 }
 
 /** Every incomplete occurrence belongs in the backlog; missed habits remain tied to their original date. */
