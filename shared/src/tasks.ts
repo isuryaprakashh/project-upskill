@@ -1,23 +1,30 @@
 /** Deterministic Project Upskill 3.0 task rules. Dates are calendar dates in the user's timezone (YYYY-MM-DD). */
-export type TaskKind = 'system_design' | 'dsa' | 'custom';
-export type TaskStatus = 'pending' | 'completed' | 'missed';
-export interface TaskDefinition {
-  id: string;
-  title: string;
-  kind: TaskKind;
-  recurrence: 'daily' | 'weekly' | 'once';
-  weekdays?: number[];
-  active: boolean;
-  dueDate?: string;
-}
-export interface TaskOccurrence {
-  id: string;
-  definitionId: string;
-  dueDate: string;
-  status: TaskStatus;
-  completedAt?: string;
-  contentRef?: string;
-  selectedBy?: 'system' | 'user';
+import type { TaskDefinition, TaskOccurrence, TaskState } from './types';
+export type { TaskDefinition, TaskOccurrence, TaskState } from './types';
+
+export const emptyTaskState = (): TaskState => ({ definitions: [], occurrences: [] });
+
+/** Merge task state from two devices. Completed occurrences win; user-selected content is retained. */
+export function mergeTaskState(a: TaskState | undefined, b: TaskState | undefined): TaskState {
+  const left = a ?? emptyTaskState(), right = b ?? emptyTaskState();
+  const definitions = new Map<string, TaskDefinition>();
+  for (const item of right.definitions) definitions.set(item.id, item);
+  for (const item of left.definitions) definitions.set(item.id, item);
+  const occurrences = new Map<string, TaskOccurrence>();
+  for (const item of right.occurrences) occurrences.set(item.id, item);
+  for (const item of left.occurrences) {
+    const other = occurrences.get(item.id);
+    if (!other || item.status === 'completed' || other.status !== 'completed') {
+      occurrences.set(item.id, {
+        ...other, ...item,
+        status: item.status === 'completed' || other?.status === 'completed' ? 'completed' : item.status,
+        completedAt: item.completedAt ?? other?.completedAt,
+        contentRef: item.selectedBy === 'user' ? item.contentRef : other?.selectedBy === 'user' ? other.contentRef : item.contentRef ?? other?.contentRef,
+        selectedBy: item.selectedBy === 'user' || other?.selectedBy === 'user' ? 'user' : item.selectedBy ?? other?.selectedBy,
+      });
+    }
+  }
+  return { definitions: [...definitions.values()], occurrences: [...occurrences.values()] };
 }
 const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 const weekdayOf = (date: string) => new Date(`${date}T12:00:00.000Z`).getUTCDay();
