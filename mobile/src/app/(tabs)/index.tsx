@@ -1,9 +1,9 @@
-import { content, currentStreak, DAY_NAMES, nextRead, nextSession, sessionMeta, speakPrompt, speakSeconds, startLabel, today, todayTrack, TRACK, trackFor, trackProgress, week } from '@upskill/shared';
+import { content, currentStreak, DAY_NAMES, nextArticle, speakPrompt, today, todayPlan, TRACK, TRACK_IDS, trackProgress, week, weekPlan } from '@upskill/shared';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SpeakModal } from '../../components/SpeakModal';
-import { Bar, Card, H1, Icon, Muted, openUrl, Row, Screen, st } from '../../components/ui';
+import { Bar, Card, H1, Muted, Row, Screen } from '../../components/ui';
 import { listJobs } from '../../lib/api';
 import { useProgress } from '../../lib/progress';
 import { C, TRACK_COLOR } from '../../theme';
@@ -14,104 +14,73 @@ export default function Today() {
   const [speaking, setSpeaking] = useState(false);
   const [applied, setApplied] = useState(0);
   const now = new Date();
-  const wd = now.getDay();
-  const wk = week(p);
-  const track = todayTrack(p);
-  const s = nextSession(content, p, track);
   const t = today();
-  const streak = currentStreak(p);
-  const monday = t - ((wd + 6) % 7);
-  const read = nextRead(p);
-  const hour = now.getHours();
+  const wk = week(p);
+  const plan = todayPlan(p, now);
+  const article = nextArticle(p);
+  const weekDays = weekPlan(p, now);
 
   useEffect(() => {
     listJobs().then((jobs) => setApplied(jobs.filter((j) => j.applied && t - Math.floor(Date.parse(j.applied) / 86400000) < 7).length)).catch(() => {});
   }, [t]);
 
-
   return (
     <Screen>
       <H1>To-do</H1>
-      <Muted style={{ marginTop: -8 }}>{DAY_NAMES[wd]}, week {wk} of 24</Muted>
-
-      <View style={{ backgroundColor: C.primary, borderRadius: 14, padding: 18, gap: 6 }}>
-        <Text style={{ color: '#fff', opacity: 0.85, fontSize: 13 }}>{TRACK[track].full} · {track === 'build' || track === 'research' ? '90 min' : '45–60 min'}</Text>
-        <Text style={{ color: '#fff', fontSize: 21, fontWeight: '700' }}>{s ? s.title : 'Track complete'}</Text>
-        <Text style={{ color: '#fff', opacity: 0.85, fontSize: 13 }}>{s ? sessionMeta(s) : 'Pick another track from Up next.'}</Text>
-        {s && (
-          <Pressable accessibilityRole="button" onPress={() => router.push(`/session/${s.id}`)} style={{ marginTop: 10, alignSelf: 'flex-start', backgroundColor: '#fff', borderRadius: 10, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' }}>
-            <Text style={{ color: C.primary, fontWeight: '700', fontSize: 15 }}>{startLabel(s, p)}</Text>
-          </Pressable>
-        )}
-      </View>
-
+      <Muted>{DAY_NAMES[now.getDay()]} · week {wk}</Muted>
+      <Card style={{ backgroundColor: C.primary, borderColor: C.primary, gap: 8 }}>
+        <Text style={{ color: '#fff', fontSize: 13 }}>{TRACK[plan.track].full}</Text>
+        <Text style={{ color: '#fff', fontSize: 21, fontWeight: '700' }}>{plan.session?.title ?? (plan.doneToday ? 'Today’s session complete' : 'All sessions complete')}</Text>
+        <Text style={{ color: '#fff', fontSize: 13 }}>{plan.why}</Text>
+        {plan.session && <Pressable onPress={() => router.push(`/session/${plan.session!.id}`)} style={{ alignSelf: 'flex-start', backgroundColor: '#fff', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12 }}>
+          <Text style={{ color: C.primary, fontWeight: '700' }}>Open session →</Text>
+        </Pressable>}
+      </Card>
+      {article && <Card onPress={() => router.push('/tracks')} style={{ gap: 4 }}>
+        <Muted>Vidya Bodha · next article</Muted>
+        <Text style={{ color: C.ink, fontWeight: '700', fontSize: 16 }}>{article.title}</Text>
+        <Muted>{article.minutes} min · {article.category}</Muted>
+      </Card>}
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Card style={{ flex: 1, gap: 2 }}>
-          <Muted>Streak</Muted>
-          <Text style={{ fontSize: 30, fontWeight: '700', color: C.ink }}>{streak}</Text>
-          <Muted>day{streak === 1 ? '' : 's'} in a row</Muted>
+        <Card style={{ flex: 1 }}>
+          <Muted>Streak</Muted><Text style={{ fontSize: 30, fontWeight: '700', color: C.ink }}>{currentStreak(p)}</Text><Muted>days</Muted>
         </Card>
-        <Card style={{ flex: 1, gap: 4, backgroundColor: TRACK_COLOR.speak.soft, borderColor: 'transparent' }} onPress={() => setSpeaking(true)}>
-          <Text style={{ fontSize: 13, color: TRACK_COLOR.speak.ink }}>Speaking · {speakSeconds(wk)} s</Text>
-          <Text style={{ fontSize: 14, fontWeight: '700', color: TRACK_COLOR.speak.ink }} numberOfLines={4}>{speakPrompt(p)}</Text>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: TRACK_COLOR.speak.ink, marginTop: 'auto' }}>{p.speak[t] ? 'Done today ✓' : '● Record'}</Text>
+        <Card style={{ flex: 1, gap: 6 }} onPress={() => setSpeaking(true)}>
+          <Muted>Speaking practice</Muted><Text style={{ color: C.primary, fontWeight: '700' }}>Start practice →</Text>
+          <Muted>{Object.keys(p.speak).length} sessions logged</Muted>
         </Card>
       </View>
-
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Card style={{ flex: 1, gap: 2 }} onPress={() => router.push('/career')}>
-          <Muted>Applied this week</Muted>
-          <Text style={{ fontSize: 30, fontWeight: '700', color: C.ink }}>{applied}<Text style={{ fontSize: 16, color: C.ink3 }}>/5</Text></Text>
-          <Muted>Sunday apply sprint</Muted>
+        <Card style={{ flex: 1 }} onPress={() => router.push('/career')}>
+          <Muted>Applied this week</Muted><Text style={{ fontSize: 28, fontWeight: '700', color: C.ink }}>{applied}/5</Text>
         </Card>
         <Card style={{ flex: 1 }}>
           <Muted>This week</Muted>
           <View style={{ flexDirection: 'row', gap: 4, marginTop: 10 }}>
-            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => {
-              const day = monday + i;
-              const tk = trackFor((i + 1) % 7, wk);
-              return (
-                <View key={i} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-                  <View style={{ width: '100%', height: 28, borderRadius: 6, backgroundColor: p.days[day] ? TRACK_COLOR[tk].c : C.surface2, borderWidth: day === t ? 2 : 0, borderColor: C.ink }} />
-                  <Text style={{ fontSize: 12, color: day === t ? C.ink : C.ink3, fontWeight: day === t ? '700' : '400' }}>{l}</Text>
-                </View>
-              );
-            })}
+            {weekDays.map((d) => <View key={d.day} style={{ flex: 1, gap: 4, alignItems: 'center' }}>
+              <View style={{ width: '100%', height: 25, borderRadius: 5, backgroundColor: p.days[d.day] ? TRACK_COLOR[d.track].c : C.surface2, borderWidth: d.isToday ? 2 : 0, borderColor: C.ink }} />
+              <Text style={{ color: C.ink3, fontSize: 10 }}>{d.name.slice(0, 1)}</Text>
+            </View>)}
           </View>
         </Card>
       </View>
-
       <Card onPress={() => router.push('/tracks')} style={{ gap: 10 }}>
-        <Muted>Your tracks</Muted>
-        {(['dsa', 'sd', 'build', 'research', 'speak', 'read'] as const).map((k) => {
-          const pr = trackProgress(p, k);
-          return (
-            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Text style={{ width: 100, fontSize: 13, color: C.ink }}>{TRACK[k].name}</Text>
-              <Bar pct={pr.pct} color={TRACK_COLOR[k].c} />
-              <Text style={[st.muted, { width: 52, textAlign: 'right' }]}>{pr.text}</Text>
-            </View>
-          );
+        <Text style={{ color: C.ink2, fontWeight: '600' }}>Your learning tracks</Text>
+        {TRACK_IDS.map((id) => {
+          const progress = trackProgress(p, id);
+          return <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Text style={{ width: 90, color: C.ink, fontSize: 13 }}>{TRACK[id].name}</Text>
+            <Bar pct={progress.pct} color={TRACK_COLOR[id].c} />
+            <Muted>{progress.done}/{progress.total}</Muted>
+          </View>;
         })}
       </Card>
-
       <Card>
-        <Text style={st.ch}>Up next</Text>
-        {(['dsa', 'sd', 'build', wk % 2 === 1 ? 'research' : 'review'] as const).map((k) => {
-          const n = nextSession(content, p, k);
-          if (!n || n === s) return null;
-          return <Row key={k} title={n.title} sub={`${TRACK[k].name} · ${TRACK[k].days}`} onPress={() => router.push(`/session/${n.id}`)} left={<Icon d={TRACK[k].icon} color={TRACK_COLOR[k].c} />} right={<Text style={{ color: C.ink4, fontSize: 20 }}>›</Text>} />;
-        })}
+        <Text style={{ color: C.ink2, fontWeight: '600', marginBottom: 8 }}>Up next</Text>
+        {content.schedule[now.getDay()] && <Muted>Follow the daily plan above. Your next unfinished session is shown there.</Muted>}
+        <Row title="Explore all tracks" sub="Browse sessions and Vidya Bodha articles" onPress={() => router.push('/tracks')} />
       </Card>
-
-      {read && (
-        <Card onPress={() => openUrl(read.url)} style={{ gap: 4 }}>
-          <Muted>Read next</Muted>
-          <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>{read.title}</Text>
-          <Muted>{read.by} ↗</Muted>
-        </Card>
-      )}
-      {speaking && <SpeakModal prompt={speakPrompt(p)} onClose={() => setSpeaking(false)} />}
+      {speaking && <SpeakModal prompt={speakPrompt(plan.session)} onClose={() => setSpeaking(false)} />}
     </Screen>
   );
 }
