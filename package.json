@@ -2,19 +2,17 @@
   "name": "project-upskill",
   "private": true,
   "version": "0.1.0",
-  "description": "Project Upskill: four-track interview prep (Java, DSA, Python + AI, Vidya Bodha system design) with a web app and one backend.",
+  "description": "Project Upskill: four-track interview prep (Java, DSA, Python + AI, Vidya Bodha system design) powered by Next.js App Router on Vercel and MongoDB Atlas.",
   "workspaces": [
     "shared",
-    "backend",
     "web"
   ],
   "scripts": {
-    "dev:backend": "npm run dev -w backend",
     "dev:web": "npm run dev -w web",
-    "test": "npm test -w shared && npm test -w backend",
-    "build": "npm run build -w shared && npm run build -w backend && npm run build -w web",
     "dev:mobile": "npm --prefix mobile start",
+    "test": "npm test -w shared",
+    "build": "npm run build -w shared && npm run build -w web",
     "content": "node shared/scripts/build-content.mjs",
-    "check": "npm run build -w shared && npm test -w shared && npm run build -w backend && npm test -w backend && npm run build -w web"
+    "check": "npm run build -w shared && npm test -w shared && npm run typecheck -w web && npm run build -w web"
   }
 }

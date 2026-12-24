@@ -2,12 +2,12 @@ name: Project Upskill checks
 
 on:
   push:
-    branches: [redesign/v3]
+    branches: [redesign/v3, migration/nextjs-app-router]
   pull_request:
     branches: [main]
 
 jobs:
-  web-and-backend:
+  web-and-shared:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
