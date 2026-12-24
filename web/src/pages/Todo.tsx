@@ -31,7 +31,7 @@ export function TodoPage() {
   const solved = new Set(Object.keys(progress.solved).filter((k) => progress.solved[k]).map((k) => k.replace(/^lc/, '')));
   const todays = state.occurrences.filter((o) => o.dueDate === day);
   const dsaOccurrence = todays.find((o) => o.definitionId === 'daily-dsa');
-  const selected = problems.find((p) => p.slug === dsaOccurrence?.contentRef) ?? problems.find((p) => !solved.has(String(p.num)));
+  const selected = problems.find((p) => p.slug === dsaOccurrence?.contentRef && !solved.has(String(p.num))) ?? problems.find((p) => !solved.has(String(p.num)));
   const backlog = state.occurrences.filter((o) => o.status !== 'completed' && o.dueDate < day).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
   const history = state.occurrences.filter((o) => o.status === 'completed').sort((a,b) => b.dueDate.localeCompare(a.dueDate)).slice(0,50);
 
