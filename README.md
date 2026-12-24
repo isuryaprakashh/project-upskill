@@ -6,10 +6,10 @@ A personal interview-prep course with four tracks (Java + Backend, DSA in Java, 
 
 | Folder | What it is | Status |
 |---|---|---|
-| `backend/` | Node + TypeScript API (Express, MongoDB, JWT login) | 17 tests passing |
-| `web/` | React + TypeScript web app (Vite) | Built, tested end to end |
-| `shared/` | Course content (built from `shared/curriculum/`), types, and the code both apps reuse: API client, offline sync, schedule, revision queue | 31 tests passing |
-| `mobile/` | React Native app (Expo SDK 58) | Paused, and not yet updated for the 2.0 curriculum. Use the web app on your phone |
+| `backend/` | Node + TypeScript API (Express, MongoDB, JWT login) | Build and automated tests in CI |
+| `web/` | React + TypeScript web app (Vite) | Production build checked in CI |
+| `shared/` | Course content, types, API client, offline sync, schedule, revision queue and synced To-do rules | Automated tests in CI |
+| `mobile/` | React Native app (Expo SDK 58) | Screens migrated to current shared APIs; typechecked in CI. Native device testing remains outstanding |
 | `workers/jobs/` | Cloudflare Worker that collects fresher-friendly remote jobs | Built |
 | `legacy/` | The original single-file app, still usable on its own | Reference |
 
@@ -47,15 +47,15 @@ npm start
 
 | Command (from the repo root) | What it does |
 |---|---|
-| `npm test` | Runs the shared and backend tests (28) |
-| `npm run check` | Builds and checks everything: shared, backend tests, web, mobile types |
+| `npm test` | Runs shared and backend automated tests |
+| `npm run check` | Builds shared/backend/web, runs shared/backend tests, and typechecks mobile |
 | `npm run build` | Type-checks and builds everything |
 | `npm run dev:backend` / `npm run dev:web` / `npm run dev:mobile` | Starts one part |
 
 ## How the pieces fit
 
 - **Accounts:** email and password. Passwords are hashed with bcrypt. Login returns a short-lived access token and a 30-day refresh token.
-- **Progress:** each app saves on the device first, so it works offline, then syncs. If two devices save at once, the server answers "out of date" and the app merges both copies, so nothing is lost.
+- **Progress and To-do:** each app saves account progress locally first, then syncs it to the backend. Task definitions, dated occurrences, completion history and selected DSA suggestions are part of shared progress, so they follow the signed-in account across devices. If two devices save at once, the server detects the version conflict and the apps merge their copies.
 - **Course content** lives in `shared/src/content.json`. Web and mobile both read it, so they always match.
 - **Shared code:** the API client (`createClient`), offline sync (`createProgressSync`) and course helpers live in `shared/`. Web and mobile only add their own storage and screens.
 - **Mobile** is its own npm project (it uses React 19 while web uses React 18), and reads `shared/` through a local link.
