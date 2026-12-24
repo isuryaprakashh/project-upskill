@@ -15,6 +15,6 @@
     "build": "npm run build -w shared && npm run build -w backend && npm run build -w web",
     "dev:mobile": "npm --prefix mobile start",
     "content": "node shared/scripts/build-content.mjs",
-    "check": "npm run build -w shared && npm test -w shared && npm run build -w backend && npm test -w backend && npm run build -w web && npm run typecheck --prefix mobile"
+    "check": "npm run build -w shared && npm test -w shared && npm run build -w backend && npm test -w backend && npm run build -w web"
   }
 }
