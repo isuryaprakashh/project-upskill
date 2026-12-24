@@ -31,7 +31,7 @@ export default function Today() {
 
   return (
     <Screen>
-      <H1>{hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}</H1>
+      <H1>To-do</H1>
       <Muted style={{ marginTop: -8 }}>{DAY_NAMES[wd]}, week {wk} of 24</Muted>
 
       <View style={{ backgroundColor: C.primary, borderRadius: 14, padding: 18, gap: 6 }}>
