@@ -10,6 +10,8 @@ export const C = {
 
 export const TRACK_COLOR: Record<string, { c: string; ink: string; soft: string }> = {
   dsa: { c: '#378ADD', ink: '#185FA5', soft: '#E6F1FB' },
+  java: { c: '#D85A30', ink: '#993C1D', soft: '#FAECE7' },
+  ai: { c: '#7F77DD', ink: '#534AB7', soft: '#EEEDFE' },
   sd: { c: '#1D9E75', ink: '#0F6E56', soft: '#E1F5EE' },
   build: { c: '#7F77DD', ink: '#534AB7', soft: '#EEEDFE' },
   speak: { c: '#EF9F27', ink: '#854F0B', soft: '#FAEEDA' },
