@@ -60,6 +60,15 @@ export function TodoPage() {
 
   // Generate today's fixed occurrences idempotently on mount/state change.
   useEffect(() => { ensureToday(); }, [day, state.definitions, state.occurrences]);
+  useEffect(() => {
+    const sdDone = Object.entries(progress.log ?? {}).some(([key, completedDay]) => key.startsWith('vb:') && completedDay === today());
+    const dsaDone = Object.entries(progress.log ?? {}).some(([key, completedDay]) => key.startsWith('lc') && completedDay === today());
+    const next = state.occurrences.map(o => {
+      const completed = (o.definitionId === 'daily-sd' && sdDone) || (o.definitionId === 'daily-dsa' && dsaDone);
+      return completed && o.status !== 'completed' ? { ...o, status: 'completed' as const, completedAt: new Date().toISOString() } : o;
+    });
+    if (next.some((o, i) => o !== state.occurrences[i])) persist({ ...state, occurrences: next });
+  }, [progress.log, state.occurrences]);
 
   return <div className="todo-page">
     <div className="phead"><div><h1>To-do</h1><p className="muted">A small, consistent plan. Missed habits stay attached to their original date.</p></div><span className="meta">{new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</span></div>
