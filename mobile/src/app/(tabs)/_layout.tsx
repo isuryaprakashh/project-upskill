@@ -10,10 +10,11 @@ const tab = (icon: string, title: string) => ({
 export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: C.primary, tabBarInactiveTintColor: C.ink3, tabBarStyle: { backgroundColor: C.surface, borderTopColor: C.line }, tabBarLabelStyle: { fontSize: 12, fontWeight: '500' } }}>
-      <Tabs.Screen name="index" options={tab(ICONS.today, 'Today')} />
-      <Tabs.Screen name="tracks" options={tab(ICONS.tracks, 'Tracks')} />
+      <Tabs.Screen name="index" options={tab(ICONS.today, 'To-do')} />
       <Tabs.Screen name="career" options={tab(ICONS.career, 'Career')} />
-      <Tabs.Screen name="library" options={tab(ICONS.library, 'Library')} />
+      <Tabs.Screen name="admin" options={tab('M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z', 'Admin')} />
+      <Tabs.Screen name="tracks" options={{ href: null }} />
+      <Tabs.Screen name="library" options={{ href: null }} />
     </Tabs>
   );
 }
