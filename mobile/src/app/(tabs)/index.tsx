@@ -28,12 +28,12 @@ export default function Today() {
     <Screen>
       <H1>To-do</H1>
       <Muted>{DAY_NAMES[now.getDay()]} · week {wk}</Muted>
-      <Card style={{ backgroundColor: C.primary, borderColor: C.primary, gap: 8 }}>
+      <Card style={{ backgroundColor: '#26233A', borderColor: '#26233A', gap: 8 }}>
         <Text style={{ color: '#fff', fontSize: 13 }}>{TRACK[plan.track].full}</Text>
         <Text style={{ color: '#fff', fontSize: 21, fontWeight: '700' }}>{plan.session?.title ?? (plan.doneToday ? 'Today’s session complete' : 'All sessions complete')}</Text>
         <Text style={{ color: '#fff', fontSize: 13 }}>{plan.why}</Text>
         {plan.session && <Pressable onPress={() => router.push(`/session/${plan.session!.id}`)} style={{ alignSelf: 'flex-start', backgroundColor: '#fff', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12 }}>
-          <Text style={{ color: C.primary, fontWeight: '700' }}>Open session →</Text>
+          <Text style={{ color: '#26233A', fontWeight: '700' }}>Open session →</Text>
         </Pressable>}
       </Card>
       {article && <Card onPress={() => router.push('/tracks')} style={{ gap: 4 }}>

@@ -48,7 +48,8 @@ export function Shell() {
     <div>
       <aside className="side" aria-label="Main">
         <div className="brand"><span className="logo" aria-hidden="true">U</span>Project Upskill</div>
-        {links}
+        <div className="side-label">WORKSPACE</div>
+        <nav className="side-nav" aria-label="Workspace">{links}</nav>
         <div className="foot">
           <NavLink to="/library/account" className="acct" style={{ textDecoration: 'none' }}>
             <span className="avatar" aria-hidden="true">{(user?.name ?? '?').slice(0, 1).toUpperCase()}</span>
