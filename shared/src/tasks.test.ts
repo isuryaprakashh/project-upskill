@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ensureDailyOccurrences, getBacklog, replaceDsaSuggestion, suggestDsaProblem } from './tasks';
+import { ensureDailyOccurrences, getBacklog, mergeTaskState, replaceDsaSuggestion, suggestDsaProblem } from './tasks';
 
 const daily = [
   { id: 'system-design', title: 'System Design', kind: 'system_design' as const, recurrence: 'daily' as const, active: true },
@@ -30,6 +30,25 @@ describe('Project Upskill 3.0 task rules', () => {
       { id: 'c', definitionId: 'c', dueDate: '2026-12-24', status: 'completed' as const },
     ];
     expect(getBacklog(items).map((x) => x.id)).toEqual(['a', 'b']);
+  });
+
+  it('merges tasks from two devices without losing completed state or a manual selection', () => {
+    const base = { definitions: [{ id: 'daily-dsa', title: 'DSA', kind: 'dsa' as const, recurrence: 'daily' as const, active: true }], occurrences: [
+      { id: 'daily-dsa:2026-12-24', definitionId: 'daily-dsa', dueDate: '2026-12-24', status: 'pending' as const },
+    ] };
+    const remote = { definitions: [{ ...base.definitions[0], title: 'Daily DSA' }], occurrences: [
+      { ...base.occurrences[0], status: 'completed' as const, completedAt: '2026-12-24T09:00:00Z' },
+    ] };
+    const local = { definitions: base.definitions, occurrences: [
+      { ...base.occurrences[0], contentRef: 'two-sum', selectedBy: 'user' as const },
+      { id: 'custom:2026-12-24', definitionId: 'custom', dueDate: '2026-12-24', status: 'pending' as const },
+    ] };
+    const merged = mergeTaskState(local, remote);
+    expect(merged.occurrences).toHaveLength(2);
+    expect(merged.occurrences.find(x => x.id === base.occurrences[0].id)).toMatchObject({
+      status: 'completed', contentRef: 'two-sum', selectedBy: 'user',
+    });
+    expect(mergeTaskState(merged, remote)).toEqual(merged);
   });
 
   it('suggests the first unsolved problem and preserves an existing daily choice', () => {
