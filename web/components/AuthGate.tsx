@@ -3,7 +3,8 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import { getSession, loadSession, subscribeSession } from '@/lib/api';
+import { getSession, loadSession, subscribeSession, listJobs } from '@/lib/api';
+import { fetchCached } from '@/lib/cache';
 import { startProgress } from '@/lib/progress';
 import { Shell } from './Shell';
 
@@ -54,6 +55,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!booted || !userId) return;
     void startProgress();
+    // Warm Career jobs cache when idle so navigating to Career feels instant.
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => { void fetchCached('jobs', listJobs).catch(() => {}); });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(() => { void fetchCached('jobs', listJobs).catch(() => {}); }, 1500);
+    return () => clearTimeout(t);
   }, [booted, userId]);
 
   useEffect(() => {
