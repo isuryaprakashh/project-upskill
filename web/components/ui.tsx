@@ -80,5 +80,3 @@ export async function copy(text: string) {
     toast('Select the text and copy it');
   }
 }
-
-export const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : '#');

@@ -22,10 +22,10 @@ npm run build -w web   # production build & typecheck
 
 ## Structure
 
-- `app/` — App Router pages (`/`, `/login`, `/register`, `/tracks`, `/s/[id]`, `/a/[id]`, `/progress`, `/career`, `/library`, `/library/[page]`, `/today-legacy`, `/admin`) and `globals.css`
+- `app/` — App Router pages (`/`, `/login`, `/tracks`, `/s/[id]`, `/a/[id]`, `/progress`, `/career`, `/notepad`, `/admin`, `/library`, `/library/[page]`, `/today-legacy`) and `globals.css`
 - `app/api/` — Route Handlers (`/api/health`, `/api/auth/*`, `/api/me`, `/api/progress`, `/api/jobs*`, `/api/hackathons*`, `/api/admin/*`)
 - `components/` — `AuthGate`, `AuthForm`, `Shell`, `LibraryView`, `SpeakSheet`, `ui`
-- `lib/` — client API (`api.ts`) and offline-first sync hook (`progress.ts`)
+- `lib/` — client API (`api.ts`), SWR cache (`cache.ts`), and offline-first sync hook (`progress.ts`)
 - `lib/server/` — serverless-cached MongoDB store (`mongo.ts`), in-memory store (`memory.ts`), auth (`auth.ts`), Zod schemas (`schemas.ts`), config & HTTP helpers
 - `public/` — icons and web app manifest
 - `../vercel.json` — Vercel service configuration (single `web` Next.js service)

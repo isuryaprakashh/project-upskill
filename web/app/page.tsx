@@ -36,11 +36,6 @@ export default function TodoPage() {
   const history = state.occurrences.filter((o) => o.status === 'completed').sort((a, b) => b.dueDate.localeCompare(a.dueDate)).slice(0, 50);
 
   const persist = (next: TaskState) => updateProgress((p) => ({ ...p, tasks: next }));
-  const ensureToday = () => {
-    const definitions = state.definitions.length ? state.definitions : defaults;
-    const occurrences = ensureDailyOccurrences(day, definitions, state.occurrences);
-    if (definitions !== state.definitions || occurrences !== state.occurrences) persist({ definitions, occurrences });
-  };
   const toggle = (id: string) =>
     persist({
       ...state,
