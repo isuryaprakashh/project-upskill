@@ -8,6 +8,7 @@
     "web"
   ],
   "scripts": {
+    "dev": "npm run dev -w web",
     "dev:web": "npm run dev -w web",
     "dev:mobile": "npm --prefix mobile start",
     "test": "npm test -w shared",
