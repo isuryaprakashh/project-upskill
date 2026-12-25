@@ -1,11 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Icon, ICONS } from '@/components/ui';
-import { ApiError, login, register } from '@/lib/api';
+import { ApiError, login } from '@/lib/api';
 import { startProgress } from '@/lib/progress';
 
 const HIGHLIGHTS = [
@@ -28,35 +27,28 @@ const HIGHLIGHTS = [
     tone: 't-build',
   },
   {
-    title: 'Seamless Sync',
+    title: 'Notepad & Sync',
     desc: 'Local-first speed that syncs reliably across web and your phone.',
     icon: ICONS.progress,
     tone: 't-speak',
   },
 ];
 
-export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
+export function AuthForm() {
   const router = useRouter();
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [slow, setSlow] = useState(false);
-  const isNew = mode === 'register';
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (isNew && password.length < 8) {
-      setError('Use at least 8 characters for your password.');
-      return;
-    }
     setBusy(true);
     const t = setTimeout(() => setSlow(true), 4000);
     try {
-      if (isNew) await register(name.trim(), email.trim(), password);
-      else await login(email.trim(), password);
+      await login(email.trim(), password);
       await startProgress();
       router.replace('/');
     } catch (err) {
@@ -95,18 +87,12 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           <form className="auth-form-wrap" onSubmit={submit} noValidate>
             <div className="auth-brand-top">
               <span className="logo" aria-hidden="true">U</span>
-              <h1>{isNew ? 'Create your account' : 'Log into your account'}</h1>
-              <p>{isNew ? 'Your progress syncs across web and mobile.' : 'Pick up right where you left off.'}</p>
+              <h1>Log into your account</h1>
+              <p>Private workspace. Pick up right where you left off.</p>
             </div>
 
             {error && <p className="err" role="alert">{error}</p>}
 
-            {isNew && (
-              <div className="field">
-                <label htmlFor="name">Name</label>
-                <input id="name" autoComplete="name" placeholder="Your name" required value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-            )}
             <div className="field">
               <label htmlFor="email">Email</label>
               <input id="email" type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -116,16 +102,16 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <input
                 id="password"
                 type="password"
-                autoComplete={isNew ? 'new-password' : 'current-password'}
-                placeholder={isNew ? 'At least 8 characters' : 'Enter your password'}
+                autoComplete="current-password"
+                placeholder="Enter your password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
 
-            <button className="btn p w lg" style={{ marginTop: 6 }} disabled={busy || !email || !password || (isNew && !name)}>
-              {busy ? 'One moment…' : isNew ? 'Create account' : 'Continue'}
+            <button className="btn p w lg" style={{ marginTop: 6 }} disabled={busy || !email || !password}>
+              {busy ? 'One moment…' : 'Continue'}
             </button>
 
             {slow && (
@@ -133,14 +119,6 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 Still working. Hang on a moment…
               </p>
             )}
-
-            <p className="muted" style={{ margin: '20px 0 0', textAlign: 'center' }}>
-              {isNew ? (
-                <>Already have an account? <Link href="/login">Sign in</Link></>
-              ) : (
-                <>New here? <Link href="/register">Create an account</Link></>
-              )}
-            </p>
           </form>
         </main>
       </div>

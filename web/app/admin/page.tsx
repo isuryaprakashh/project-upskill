@@ -3,8 +3,9 @@
 import type { AdminStats, AdminUserRow } from '@upskill/shared';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { adminStats, adminUsers, ApiError, getSession } from '@/lib/api';
-import { fetchCached, readCache } from '@/lib/cache';
+import { adminCreateUser, adminStats, adminUsers, ApiError, getSession } from '@/lib/api';
+import { Sheet, toast } from '@/components/ui';
+import { fetchCached, readCache, writeCache } from '@/lib/cache';
 
 const ago = (iso: string | null) => {
   if (!iso) return 'Never';
@@ -27,6 +28,37 @@ export default function AdminPage() {
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<Sort>('createdAt');
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [createErr, setCreateErr] = useState('');
+  const [creatingBusy, setCreatingBusy] = useState(false);
+
+  const handleCreate = async () => {
+    setCreateErr('');
+    if (!newName.trim() || !newEmail.trim()) { setCreateErr('Enter a name and email.'); return; }
+    if (newPassword.length < 8) { setCreateErr('Use at least 8 characters for the password.'); return; }
+    setCreatingBusy(true);
+    try {
+      const created = await adminCreateUser(newName, newEmail, newPassword);
+      const row: AdminUserRow = { id: created.id, email: created.email, name: created.name, createdAt: created.createdAt, progressUpdatedAt: null, done: 0, solved: 0, xp: 0, streak: 0, jobs: 0 };
+      setUsers((prev) => {
+        const next = [row, ...(prev ?? [])];
+        writeCache('admin-users', next);
+        return next;
+      });
+      setCreating(false);
+      setNewName('');
+      setNewEmail('');
+      setNewPassword('');
+      toast('Account created');
+    } catch (e) {
+      setCreateErr(e instanceof ApiError ? e.message : 'Couldn’t create account');
+    } finally {
+      setCreatingBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!me?.isAdmin) { router.replace('/'); return; }
@@ -58,7 +90,13 @@ export default function AdminPage() {
 
   return (
     <>
-      <div className="phead"><h1>Admin</h1><span className="meta">Read-only overview of Project Upskill</span></div>
+      <div className="phead">
+        <div>
+          <h1>Admin</h1>
+          <span className="meta">Private overview & account management</span>
+        </div>
+        <button className="btn p" onClick={() => { setCreateErr(''); setCreating(true); }}>+ Add account</button>
+      </div>
       {error && <p className="err" role="alert">{error}</p>}
       <div className="bento">
         {tiles.map(([k, v, d]) => (
@@ -115,6 +153,19 @@ export default function AdminPage() {
           </div>
         )}
       </div>
+
+      {creating && (
+        <Sheet title="Create account" onClose={() => setCreating(false)}>
+          {createErr && <p className="err" role="alert">{createErr}</p>}
+          <div className="field"><label htmlFor="an">Name</label><input id="an" value={newName} onChange={(e) => setNewName(e.target.value)} /></div>
+          <div className="field"><label htmlFor="ae">Email</label><input id="ae" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} /></div>
+          <div className="field"><label htmlFor="ap">Temporary password</label><input id="ap" type="password" placeholder="At least 8 characters" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
+          <div className="row sheet-actions">
+            <button className="btn s" onClick={() => setCreating(false)}>Cancel</button>
+            <button className="btn p" style={{ flex: 1 }} disabled={creatingBusy} onClick={() => void handleCreate()}>{creatingBusy ? 'Creating…' : 'Create account'}</button>
+          </div>
+        </Sheet>
+      )}
     </>
   );
 }

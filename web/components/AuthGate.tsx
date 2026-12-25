@@ -7,7 +7,7 @@ import { getSession, loadSession, subscribeSession } from '@/lib/api';
 import { startProgress } from '@/lib/progress';
 import { Shell } from './Shell';
 
-const AUTH_PATHS = new Set(['/login', '/register']);
+const AUTH_PATHS = new Set(['/login']);
 
 function AuthSkeleton() {
   return (
